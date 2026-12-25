@@ -1,11 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Captions, phrases} from '../../engine/Captions.jsx';
+import {Frame} from '../../engine/Camera.jsx';
+import {Captions, CinemaCaptions, phrases} from '../../engine/Captions.jsx';
 import {useFonts} from '../../engine/fonts.js';
 import {smooth} from '../../engine/math.js';
 import {TRANSITIONS} from '../../engine/transitions.jsx';
 import captions from './captions.json';
 import {EPISODE} from './episode.js';
+import {frameAt} from './portrait.js';
 import * as S from './shots.jsx';
 
 const NIGHT = [['multiply', 'linear-gradient(110deg, #cdd4f2, #e6def0 55%, #fff0dc)']];
@@ -61,7 +63,7 @@ const Sound = () => {
 };
 const range4 = (from, step, n) => Array.from({length: n}, (_, i) => from + i * step);
 
-export const Episode01 = ({subtitles = true, sound = true, picture = true}) => {
+export const Episode01 = ({subtitles = true, sound = true, picture = true, portrait = false}) => {
   useFonts();
   const t = useCurrentFrame() / EPISODE.fps;
   if (!picture) return <Sound />; // fast audio-only pass for scripts/check-mix.mjs
@@ -73,7 +75,7 @@ export const Episode01 = ({subtitles = true, sound = true, picture = true}) => {
       {visible.map(([[Shot, from, to, transition, grade], i]) => {
         let view = (
           <AbsoluteFill style={{isolation: 'isolate', overflow: 'hidden'}}>
-            <Shot t={t} />
+            <Frame value={portrait ? frameAt(i, t) : null}><Shot t={t} /></Frame>
             {grade.map(([mixBlendMode, background], g) => <AbsoluteFill key={g} style={{mixBlendMode, background}} />)}
           </AbsoluteFill>
         );
@@ -90,9 +92,9 @@ export const Episode01 = ({subtitles = true, sound = true, picture = true}) => {
       })}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 44%, transparent 60%, rgba(6,4,16,.55) 118%)'}} />
       <AbsoluteFill style={{background: 'linear-gradient(transparent 74%, rgba(5,3,12,.5))'}} />
-      {subtitles && <Captions items={ITEMS} t={t} accent={ACCENT} />}
+      {subtitles && (portrait ? <CinemaCaptions items={ITEMS} t={t} /> : <Captions items={ITEMS} t={t} accent={ACCENT} />)}
       <AbsoluteFill style={{background: '#000', opacity: Math.max(1 - smooth(0, 0.35, t), smooth(EPISODE.duration - 0.35, EPISODE.duration - 0.03, t))}} />
-      {sound && <Sound />}
+      {sound && (portrait ? <Audio src={staticFile('ep01/master.flac')} /> : <Sound />)}
     </AbsoluteFill>
   );
 };

@@ -4,6 +4,7 @@ import {cancelRender, continueRender, delayRender, staticFile} from 'remotion';
 const FONTS = [
   ['Hind Siliguri', '600', 'hind-siliguri', 'bengali'], ['Hind Siliguri', '600', 'hind-siliguri', 'latin'],
   ['Baloo Da 2', '700', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '700', 'baloo-da-2', 'latin'],
+  ['Tiro Bangla', '400', 'tiro-bangla', 'bengali'], ['Tiro Bangla', '400', 'tiro-bangla', 'latin'],
   ['Baloo Da 2', '800', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '800', 'baloo-da-2', 'latin'],
 ];
 export const useFonts = () => {

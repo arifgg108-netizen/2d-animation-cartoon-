@@ -4,6 +4,9 @@ import {Bokeh, Glow, Gradient, Plant} from '../../backgrounds/parts.jsx';
 import {Layer} from '../../engine/Camera.jsx';
 import {lerp, range, rng, wobble} from '../../engine/math.js';
 
+/** Flat colour above / below the painted area: only tall formats see it. */
+const Beyond = ({top, bottom}) => <>{top && <path d="M-900 -2600H2900V-498H-900Z" fill={top} />}{bottom && <path d="M-900 1698H2900V3600H-900Z" fill={bottom} />}</>;
+
 const Stars = ({t, n = 70, seed = 11, h = 520}) => range(n).map((i) => { const r = rng(i + seed); return <circle key={i} cx={-300 + r() * 2500} cy={-150 + r() * h} r={1 + r() * 1.7} fill="#fff" opacity={0.4 + 0.35 * Math.sin(t * (1 + r() * 2) + i)} />; });
 
 /** Date palm; `dates` adds hanging bunches. */
@@ -42,11 +45,11 @@ export const Farm = ({t, mode = 'day'}) => {
   const palm = dusk ? {dark: '#2f3a34', light: '#4d5a3c', trunk: '#5a3d38', trunkDark: '#3c2829'} : {};
   return (
     <>
-      <Layer depth={0}><Gradient id={`${id}s`} stops={c.sky} /><path d="M-700 -500H2700V1700H-700Z" fill={`url(#${id}s)`} /><Glow id={`${id}g`} x={sx} y={sy} r={sr * 6.5} color={glow} opacity={0.95} /><circle cx={sx} cy={sy} r={sr} fill={core} /></Layer>
+      <Layer depth={0}><Beyond top={c.sky[0][1]} /><Gradient id={`${id}s`} stops={c.sky} /><path d="M-700 -500H2700V1700H-700Z" fill={`url(#${id}s)`} /><Glow id={`${id}g`} x={sx} y={sy} r={sr * 6.5} color={glow} opacity={0.95} /><circle cx={sx} cy={sy} r={sr} fill={core} /></Layer>
       <Layer depth={0.14}><path d="M-800 690C-300 590 100 640 500 670C900 600 1300 610 1700 668C2000 620 2400 600 2800 660V1500H-800Z" fill={c.far} /></Layer>
       <Layer depth={0.3}><path d="M-800 740C-200 690 300 730 900 706C1500 690 2000 740 2800 704V1500H-800Z" fill={c.mid} />{range(12).map((i) => <DatePalm key={i} x={-400 + i * 235} y={736 + (i % 3) * 7} h={230} s={0.52 + (i % 3) * 0.06} t={t} seed={i} dates={false} {...palm} />)}</Layer>
       <Layer depth={0.62}><Gradient id={`${id}d`} stops={c.sand} /><path d="M-900 800C0 770 1200 806 2900 778V1600H-900Z" fill={`url(#${id}d)`} />{[-330, 90, 520, 980, 1420, 1850, 2270].map((x, i) => <DatePalm key={x} x={x} y={826 + (i % 2) * 14} h={430} s={0.86} t={t} seed={i + 20} {...palm} />)}</Layer>
-      <Layer depth={1}><path d="M-900 884C0 860 1200 890 2900 868V1700H-900Z" fill={`url(#${id}d)`} />{range(46).map((i) => { const r = rng(i + 5); return <path key={i} d={`M${-700 + r() * 3300} ${910 + r() * 210}q${20 + r() * 40} -8 ${50 + r() * 80} 0`} stroke={dusk ? '#5a3638' : '#b07a3c'} strokeWidth={3} fill="none" opacity={0.45} />; })}
+      <Layer depth={1}><Beyond bottom={c.sand[1][1]} /><path d="M-900 884C0 860 1200 890 2900 868V1700H-900Z" fill={`url(#${id}d)`} />{range(46).map((i) => { const r = rng(i + 5); return <path key={i} d={`M${-700 + r() * 3300} ${910 + r() * 210}q${20 + r() * 40} -8 ${50 + r() * 80} 0`} stroke={dusk ? '#5a3638' : '#b07a3c'} strokeWidth={3} fill="none" opacity={0.45} />; })}
         <DatePalm x={250} y={940} h={560} t={t} seed={31} {...palm} />
         {[1420, 1530, 1475].map((x, i) => <Crate key={x} x={x} y={i === 2 ? 884 : 958} />)}</Layer>
       {/* Heat shimmer: drifting dust */}
@@ -72,12 +75,12 @@ export const House = ({t, mode = 'dusk', open = 0}) => {
   const leaf = night ? ['#17332f', '#10262a'] : warm ? ['#5aa24f', '#3f8443'] : ['#3f5a45', '#2e4438'];
   return (
     <>
-      <Layer depth={0}><Gradient id={`${id}s`} stops={sky} /><path d="M-700 -500H2700V1700H-700Z" fill={`url(#${id}s)`} />{night ? <><Stars t={t} /><Glow id={`${id}m`} x={420} y={190} r={330} color="#dfe6ff" opacity={0.6} /><circle cx={420} cy={190} r={56} fill="#f4f1e4" /></> : <Glow id={`${id}m`} x={420} y={600} r={620} color="#ffd98a" opacity={0.9} />}
+      <Layer depth={0}><Beyond top={sky[0][1]} /><Gradient id={`${id}s`} stops={sky} /><path d="M-700 -500H2700V1700H-700Z" fill={`url(#${id}s)`} />{night ? <><Stars t={t} /><Glow id={`${id}m`} x={420} y={190} r={330} color="#dfe6ff" opacity={0.6} /><circle cx={420} cy={190} r={56} fill="#f4f1e4" /></> : <Glow id={`${id}m`} x={420} y={600} r={620} color="#ffd98a" opacity={0.9} />}
         {[[300, 260, 1.3], [900, 160, 1], [1500, 300, 1.2]].map(([x, y, s], i) => <path key={i} transform={`translate(${x + t * 6} ${y}) scale(${s})`} d="M-190 16C-140 -14 -90 0 -60 -16C-10 -40 50 -18 80 -12C130 -20 170 0 200 14C120 24 -90 28 -190 16Z" fill={night ? '#3f4a78' : '#fff0e0'} opacity={0.4} />)}</Layer>
       <Layer depth={0.25}>{range(20).map((i) => { const r = rng(i + 61); const x = -500 + i * 160; const h = 90 + r() * 120; return <ellipse key={i} cx={x} cy={760 - h * 0.3} rx={110 + r() * 50} ry={h} fill={tree} opacity={0.75} />; })}{range(6).map((i) => <DatePalm key={i} x={-300 + i * 460} y={760} h={360} s={0.6} t={t} seed={i + 40} dates={false} dark={tree} light={tree} trunk={tree} trunkDark={tree} />)}</Layer>
       <Layer depth={0.55}><path d="M-900 770C0 750 1000 780 2900 760V1600H-900Z" fill={night ? '#152a2c' : warm ? '#8fbf5a' : '#5f6a45'} /><ellipse cx={330} cy={812} rx={360} ry={26} fill={night ? '#33487e' : '#f2b183'} opacity={0.8} />{range(7).map((i) => <path key={i} d={`M${110 + i * 60 + Math.sin(t + i) * 8} ${802 + (i % 3) * 9}h50`} stroke="#fff" strokeWidth={2.5} opacity={0.4} />)}</Layer>
       <Layer depth={1}>
-        <Gradient id={`${id}g`} stops={night ? [[0, '#2c3b45'], [1, '#101c24']] : warm ? [[0, '#c9ad72'], [1, '#8a7440']] : [[0, '#9a7657'], [1, '#4f3a35']]} /><path d="M-900 866C0 850 1200 868 2900 858V1700H-900Z" fill={`url(#${id}g)`} />
+        <Beyond bottom={night ? '#101c24' : warm ? '#8a7440' : '#4f3a35'} /><Gradient id={`${id}g`} stops={night ? [[0, '#2c3b45'], [1, '#101c24']] : warm ? [[0, '#c9ad72'], [1, '#8a7440']] : [[0, '#9a7657'], [1, '#4f3a35']]} /><path d="M-900 866C0 850 1200 868 2900 858V1700H-900Z" fill={`url(#${id}g)`} />
         {/* House: brick plinth, plastered walls, tin roof, veranda */}
         <path d="M1090 836H2300V900H1090Z" fill={night ? '#3a3540' : '#94614a'} /><Gradient id={`${id}w`} x2={1} y2={0} stops={night ? [[0, '#3c4c68'], [1, '#2b3750']] : [[0, '#e8d3a8'], [1, '#c4a678']]} /><path d="M1130 380H2260V836H1130Z" fill={`url(#${id}w)`} />
         <path d="M1130 740H2260V836H1130Z" fill={night ? '#274a5c' : '#5b8a8a'} />
@@ -102,9 +105,9 @@ export const House = ({t, mode = 'dusk', open = 0}) => {
 export const Room = ({t, shade = null, night = false}) => (
   <>
     <Layer depth={0.9}>
-      <Gradient id="r-wall" x2={1} y2={0.3} stops={[[0, '#4f7f7a'], [0.55, '#6d9a8c'], [1, '#456a6c']]} /><path d="M-900 -500H2900V850H-900Z" fill="url(#r-wall)" /><path d="M-900 640H2900V850H-900Z" fill="#355a5c" /><path d="M-900 634H2900V648H-900Z" fill="#d8b878" opacity={0.6} />
+      <Gradient id="r-wall" x2={1} y2={0.3} stops={[[0, '#4f7f7a'], [0.55, '#6d9a8c'], [1, '#456a6c']]} /><path d="M-900 -500H2900V850H-900Z" fill="url(#r-wall)" /><path d="M-900 640H2900V960H-900Z" fill="#355a5c" /><path d="M-900 634H2900V648H-900Z" fill="#d8b878" opacity={0.6} />
       {[[300, 300], [820, 180], [1500, 420], [1700, 160]].map(([x, y]) => <path key={x} d={`M${x} ${y}l14 22l-9 20l17 26`} stroke="#3f6a68" strokeWidth={4} fill="none" opacity={0.6} />)}
-      <path d="M-900 -40H2900V-10H-900Z" fill="#4a3428" />{range(16).map((i) => <path key={i} d={`M${-800 + i * 230} -10l-60 -300h34l60 300z`} fill="#5f4433" />)}
+      <path d="M-900 -2600H2900V-300H-900Z" fill="#33231b" />{range(5).map((i) => <path key={i} d={`M-900 ${-330 - i * 74}H2900`} stroke="#47322a" strokeWidth={13} />)}<path d="M-900 -40H2900V-10H-900Z" fill="#4a3428" />{range(16).map((i) => <path key={i} d={`M${-800 + i * 230} -10l-60 -300h34l60 300z`} fill="#5f4433" />)}
       {/* Open door */}
       <path d="M40 220H330V850H40Z" fill="#2a1b1d" /><Gradient id="r-out" stops={[[0, '#27305c'], [0.6, '#a3617a'], [1, '#d98a62']]} /><path d="M60 240H310V850H60Z" fill={night ? '#131c3c' : 'url(#r-out)'} /><path d="M60 240L150 268V866L60 850Z" fill="#7a4a31" stroke="#2a181a" strokeWidth={5} />
       {/* Back window with bars */}
@@ -122,7 +125,7 @@ export const Room = ({t, shade = null, night = false}) => (
       <path d="M1500 560H1530V880H1500Z" fill="#5a3726" /><path d="M1520 690H2300V760H1520Z" fill="#e8dcc6" /><path d="M1520 740H2300V830H1520Z" fill="#a8434f" />{range(9).map((i) => <circle key={i} cx={1570 + i * 72} cy={785} r={13} fill="#f0c97c" />)}<path d="M1536 640c60 -20 130 -16 170 4v52h-170z" fill="#f6eee0" />
       <Glow id="r-bulb" x={860} y={90} r={820} color="#ffcf85" opacity={night ? 0.12 : 0.55} /><path d="M860 -20V70" stroke="#2a1b1d" strokeWidth={4} /><circle cx={860} cy={88} r={19} fill={night ? '#8a8274' : '#fff3c9'} />
     </Layer>
-    <Layer depth={1}><Gradient id="r-floor" stops={[[0, '#8d6a50'], [1, '#4b352c']]} /><path d="M-900 850H2900V1700H-900Z" fill="url(#r-floor)" /><path d="M-900 850H2900V862H-900Z" fill="#3a2823" /><path d="M620 930H1300L1400 1040H540Z" fill="#a34d3f" opacity={0.8} /><path d="M646 940H1276L1356 1028H580Z" fill="none" stroke="#e8c27c" strokeWidth={4} opacity={0.8} />{range(8).map((i) => <path key={i} d={`M${-600 + i * 420} ${900 + (i % 3) * 60}h${120 + (i % 4) * 50}`} stroke="#5f4538" strokeWidth={3} opacity={0.6} />)}</Layer>
+    <Layer depth={1}><Beyond bottom="#4b352c" /><Gradient id="r-floor" stops={[[0, '#8d6a50'], [1, '#4b352c']]} /><path d="M-900 850H2900V1700H-900Z" fill="url(#r-floor)" /><path d="M-900 850H2900V862H-900Z" fill="#3a2823" /><path d="M620 930H1300L1400 1040H540Z" fill="#a34d3f" opacity={0.8} /><path d="M646 940H1276L1356 1028H580Z" fill="none" stroke="#e8c27c" strokeWidth={4} opacity={0.8} />{range(8).map((i) => <path key={i} d={`M${-600 + i * 420} ${900 + (i % 3) * 60}h${120 + (i % 4) * 50}`} stroke="#5f4538" strokeWidth={3} opacity={0.6} />)}</Layer>
   </>
 );
 const Tabletop = () => <g transform="translate(730 702) scale(.62)"><Teacup t={0} /><g transform="translate(120 0)"><Perfume /></g></g>;
@@ -138,12 +141,12 @@ export const Perfume = () => (
 /** Labourers' dormitory in Saudi Arabia. */
 export const Dorm = ({t}) => (
   <>
-    <Layer depth={0.9}><Gradient id="d-wall" x2={1} y2={0.4} stops={[[0, '#8a7a64'], [1, '#5c5148']]} /><path d="M-900 -500H2900V850H-900Z" fill="url(#d-wall)" />
+    <Layer depth={0.9}><path d="M-900 848H2900V960H-900Z" fill="#332a26" /><Gradient id="d-wall" x2={1} y2={0.4} stops={[[0, '#8a7a64'], [1, '#5c5148']]} /><path d="M-900 -500H2900V850H-900Z" fill="url(#d-wall)" />
       <path d="M1250 200H1560V520H1250Z" fill="#17204a" /><Stars t={t} n={0} /><circle cx={1480} cy={270} r={26} fill="#f1efe0" /><path d="M1250 460C1330 420 1420 470 1560 430V520H1250Z" fill="#3a3558" /><path d="M1405 200V520M1250 360H1560M1250 200H1560V520H1250Z" fill="none" stroke="#3f342c" strokeWidth={12} />
       {/* Bunk beds */}
       {[-160, 1700].map((x) => <g key={x} transform={`translate(${x} 0)`}><path d="M0 330V880M440 330V880" stroke="#46525e" strokeWidth={17} />{[450, 700].map((y, i) => <g key={y}><path d={`M0 ${y}H440V${y + 22}H0Z`} fill="#46525e" /><path d={`M6 ${y - 44}H434V${y}H6Z`} fill={i ? '#6d8a9c' : '#a87a5a'} /><path d={`M14 ${y - 72}h110v34h-110z`} fill="#e6dcc8" /></g>)}</g>)}
       <path d="M430 330H700M470 330V500M540 330V470M610 330V520" stroke="#3f342c" strokeWidth={6} /><path d="M440 340h64l8 150h-80z" fill="#5f7050" /><path d="M512 340h58v140h-58z" fill="#d8cfae" /><path d="M582 340h64v170h-64z" fill="#7a5a48" />
-      <Glow id="d-b" x={900} y={60} r={760} color="#ffd38a" opacity={0.5} /><path d="M900 -200V50" stroke="#2a2320" strokeWidth={4} /><circle cx={900} cy={66} r={17} fill="#fff3c9" />
+      <Glow id="d-b" x={900} y={60} r={760} color="#ffd38a" opacity={0.5} /><path d="M900 -900V50" stroke="#2a2320" strokeWidth={4} /><circle cx={900} cy={66} r={17} fill="#fff3c9" />
     </Layer>
     <Layer depth={1}><path d="M-900 850H2900V1700H-900Z" fill="#574a42" /><path d="M-900 850H2900V862H-900Z" fill="#332a26" /><Suitcase x={1230} y={985} s={1.1} /></Layer>
   </>
@@ -157,11 +160,11 @@ export const Police = ({t}) => {
   const f = Math.floor(t * 5) % 2;
   return (
     <>
-      <Layer depth={0}><Gradient id="p-sky" stops={[[0, '#46546f'], [0.6, '#8d95a6'], [1, '#c4b9ae']]} /><path d="M-700 -500H2700V1700H-700Z" fill="url(#p-sky)" />{[[200, 200, 1.7], [900, 120, 2], [1600, 240, 1.8]].map(([x, y, s]) => <path key={x} transform={`translate(${x + t * 5} ${y}) scale(${s})`} d="M-190 16C-140 -14 -90 0 -60 -16C-10 -40 50 -18 80 -12C130 -20 170 0 200 14C120 24 -90 28 -190 16Z" fill="#5a6478" opacity={0.6} />)}</Layer>
+      <Layer depth={0}><Beyond top="#46546f" /><Gradient id="p-sky" stops={[[0, '#46546f'], [0.6, '#8d95a6'], [1, '#c4b9ae']]} /><path d="M-700 -500H2700V1700H-700Z" fill="url(#p-sky)" />{[[200, 200, 1.7], [900, 120, 2], [1600, 240, 1.8]].map(([x, y, s]) => <path key={x} transform={`translate(${x + t * 5} ${y}) scale(${s})`} d="M-190 16C-140 -14 -90 0 -60 -16C-10 -40 50 -18 80 -12C130 -20 170 0 200 14C120 24 -90 28 -190 16Z" fill="#5a6478" opacity={0.6} />)}</Layer>
       <Layer depth={0.85}><path d="M640 250H1960V860H640Z" fill="#c9bb96" /><path d="M640 640H1960V860H640Z" fill="#7c3b34" /><path d="M600 210H2000V262H600Z" fill="#5a2a28" /><path d="M930 290H1690V410H930Z" fill="#1d3f7a" stroke="#f3e6c0" strokeWidth={7} /><text x={1310} y={384} textAnchor="middle" fontFamily="Baloo Da 2" fontWeight={800} fontSize={98} fill="#fff">থানা</text>
         <path d="M1190 480H1430V860H1190Z" fill="#241d22" /><path d="M1204 494H1304V860H1204ZM1316 494H1416V860H1316Z" fill="#3f5a78" /><path d="M1100 850H1520V884H1100Z" fill="#8f8574" />{[760, 1560, 1760].map((x) => <g key={x}><path d={`M${x} 480h130v130h-130z`} fill="#2f3c50" /><path d={`M${x} 480h130v130h-130zM${x + 32} 480v130M${x + 65} 480v130M${x + 98} 480v130`} fill="none" stroke="#5a2a28" strokeWidth={7} /></g>)}
         {[1140, 1480].map((x) => <path key={x} d={`M${x} 262V860`} stroke="#e4d8b6" strokeWidth={32} />)}</Layer>
-      <Layer depth={1}><path d="M-900 866H2900V1700H-900Z" fill="#6f675f" /><path d="M-900 866H2900V882H-900Z" fill="#4c4641" />
+      <Layer depth={1}><Beyond bottom="#6f675f" /><path d="M-900 866H2900V1700H-900Z" fill="#6f675f" /><path d="M-900 866H2900V882H-900Z" fill="#4c4641" />
         <g transform="translate(1660 930)"><path d="M-300 0V-150Q-300 -168 -280 -168H60L160 -90H270Q290 -86 290 -60V0Z" fill="#23407a" stroke="#141a2e" strokeWidth={6} /><path d="M-270 -150H-60V-88H-270ZM-40 -150H50L118 -92H-40Z" fill="#a9c4e6" /><path d="M-300 -58H290V-34H-300Z" fill="#f3e6c0" /><text x={-150} y={-37} textAnchor="middle" fontFamily="Baloo Da 2" fontWeight={800} fontSize={27} fill="#23407a">পুলিশ</text>{[-190, 180].map((x) => <g key={x}><circle cx={x} r={46} fill="#14161f" /><circle cx={x} r={20} fill="#8d95a6" /></g>)}<path d="M-150 -168h56v-24h-56z" fill={f ? '#ff3b3b' : '#6b1f22'} /><path d="M-94 -168h56v-24h-56z" fill={f ? '#1f2f6b' : '#4a86ff'} /></g>
         <Glow id="p-bl" x={1560} y={740} r={760} color={f ? '#ff4040' : '#4a86ff'} opacity={0.4} /></Layer>
     </>
@@ -171,10 +174,10 @@ export const Police = ({t}) => {
 /** Dark void with three sealed doors; `crack` splits the floor under his feet. */
 export const Doors = ({t, lit, crack}) => (
   <>
-    <Layer depth={0.3}><Gradient id="o-bg" stops={[[0, '#0a0a18'], [0.7, '#2a1530'], [1, '#451b2f']]} /><path d="M-900 -500H2900V1700H-900Z" fill="url(#o-bg)" /><Bokeh from={-200} to={2200} y={100} h={600} n={16} seed={14} t={t} r={12} /></Layer>
+    <Layer depth={0.3}><Beyond top="#0a0a18" /><Gradient id="o-bg" stops={[[0, '#0a0a18'], [0.7, '#2a1530'], [1, '#451b2f']]} /><path d="M-900 -500H2900V1700H-900Z" fill="url(#o-bg)" /><Bokeh from={-200} to={2200} y={100} h={600} n={16} seed={14} t={t} r={12} /></Layer>
     <Layer depth={0.8}>{[800, 1130, 1460].map((x, i) => (
       <g key={x} transform={`translate(${x} 0)`}><Glow id={`o-g${i}`} x={0} y={560} r={330} color={i ? '#8a3a5a' : '#ff4d4d'} opacity={0.25 + lit[i] * 0.6} /><path d="M-112 340Q0 220 112 340V850H-112Z" fill="#150c14" /><path d="M-96 350Q0 246 96 350V850H-96Z" fill={i ? '#4a2636' : '#7a2430'} stroke="#d8a85a" strokeWidth={5} /><path d="M-66 400H66V570H-66ZM-66 610H66V800H-66Z" fill="none" stroke="#1d0f16" strokeWidth={6} opacity={0.7} /><g transform={`translate(0 588) scale(${1 + lit[i] * 0.16})`}><circle r={44} fill="#d8a85a" stroke="#1d0f16" strokeWidth={5} /><text y={24} textAnchor="middle" fontFamily="Baloo Da 2" fontWeight={800} fontSize={66} fill="#3a1218">{'১২৩'[i]}</text></g></g>))}</Layer>
-    <Layer depth={1}><Gradient id="o-fl" stops={[[0, '#4a2a3a'], [1, '#180d18']]} /><path d="M-900 850H2900V1700H-900Z" fill="url(#o-fl)" />
+    <Layer depth={1}><Beyond bottom="#180d18" /><Gradient id="o-fl" stops={[[0, '#4a2a3a'], [1, '#180d18']]} /><path d="M-900 850H2900V1700H-900Z" fill="url(#o-fl)" />
       {crack > 0 && <g transform="translate(-460 0)"><path d={`M${960 - 620 * crack} 962l${190 * crack} ${-16 * crack}l${140 * crack} ${20 * crack}l${120 * crack} ${-26 * crack}L960 ${958 - 24 * crack}l${150 * crack} ${20 * crack}l${170 * crack} ${-18 * crack}l${290 * crack} ${22 * crack}l${-260 * crack} ${34 * crack}l${-190 * crack} ${20 * crack}l${-160 * crack} ${46 * crack}l${-200 * crack} ${-44 * crack}l${-170 * crack} ${-16 * crack}Z`} fill="#05020a" stroke="#ff5a3c" strokeWidth={6 * crack} strokeLinejoin="round" /><Glow id="o-cr" x={960} y={985} r={640 * crack} ry={120} color="#ff4a2a" opacity={0.6} />{range(16).map((i) => { const r = rng(i + 9); const u = (t * (0.5 + r()) + r()) % 1; return <path key={i} transform={`translate(${960 + (r() - 0.5) * 900 * crack} ${960 - u * 300}) rotate(${u * 300})`} d="M-9 -6L8 -9L11 7L-7 9Z" fill="#6b3f4c" opacity={(1 - u) * crack} />; })}</g>}</Layer>
   </>
 );

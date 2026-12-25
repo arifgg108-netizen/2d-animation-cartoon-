@@ -5,7 +5,7 @@ import {Glow, Gradient} from '../../backgrounds/parts.jsx';
 import {CAST} from '../../characters/cast.js';
 import {Character} from '../../characters/Character.jsx';
 import {Phone} from '../../characters/props.jsx';
-import {Camera, cameraAt, Layer} from '../../engine/Camera.jsx';
+import {Camera, cameraAt, Layer, Stage, useFrame} from '../../engine/Camera.jsx';
 import {footContacts} from '../../engine/locomotion.js';
 import {clamp, easeBack, easeInOut, lerp, range, rng, smooth, wobble} from '../../engine/math.js';
 import {solve} from '../../engine/rig.js';
@@ -97,9 +97,10 @@ export const Flight = ({t}) => {
   const cloud = (k, x, y, s, v, o) => <path key={k} transform={`translate(${((x - u * v + 5200) % 2900) - 450} ${y}) scale(${s})`} d="M-190 30C-240 28 -240 -26 -184 -28C-180 -76 -106 -96 -70 -62C-46 -120 62 -124 84 -60C126 -88 190 -58 180 -16C236 -16 236 34 188 34Z" fill="#dfe4ff" opacity={o} />;
   return (
     <Camera cam={{x: 960, y: 540, zoom: 1, rot: 0}}>
-      <Gradient id="fl-s" stops={[[0, '#0c1440'], [0.55, '#4a4a92'], [1, '#e58c78']]} /><path d="M0 0H1920V1080H0Z" fill="url(#fl-s)" />{range(60).map((i) => { const r = rng(i); return <circle key={i} cx={r() * 1920} cy={r() * 600} r={1 + r() * 2} fill="#fff" opacity={0.6} />; })}<circle cx={1500} cy={230} r={84} fill="#f6f1df" /><Glow id="fl-m" x={1500} y={230} r={420} color="#fff" opacity={0.4} />
+      <Gradient id="fl-s" stops={[[0, '#0c1440'], [0.55, '#4a4a92'], [1, '#e58c78']]} /><path d="M-600 -2600H2600V2H-600Z" fill="#0c1440" /><path d="M0 0H1920V1080H0Z" fill="url(#fl-s)" /><path d="M-600 1078H2600V3600H-600Z" fill="#d9c3d6" />{range(60).map((i) => { const r = rng(i); return <circle key={i} cx={r() * 1920} cy={r() * 600} r={1 + r() * 2} fill="#fff" opacity={0.6} />; })}<circle cx={1500} cy={230} r={84} fill="#f6f1df" /><Glow id="fl-m" x={1500} y={230} r={420} color="#fff" opacity={0.4} />
       {[[0, 300, 760, 1.2], [1, 1300, 820, 1.5], [2, 2200, 730, 1.1]].map(([k, x, y, s]) => cloud(k, x, y, s, 160, 0.35))}
       <g transform={`translate(${lerp(260, 1380, clamp(u / 2.6))} ${620 - u * 74 + Math.sin(t * 3) * 6}) rotate(-7) scale(1.5)`}><path d="M-250 -10C-250 -34 -200 -40 -160 -40H170C220 -40 258 -18 262 0C258 14 220 26 170 26H-150C-210 24 -250 10 -250 -10Z" fill="#f4f6ff" stroke="#1d2448" strokeWidth={5} /><path d="M-236 -26L-280 -110H-236L-176 -40Z" fill="#1f7a5c" stroke="#1d2448" strokeWidth={5} /><path d="M20 0L-90 104H-40L110 6Z" fill="#c4cdea" stroke="#1d2448" strokeWidth={5} /><path d="M-240 8H258" stroke="#1f7a5c" strokeWidth={9} />{range(13).map((i) => <circle key={i} cx={-150 + i * 25} cy={-14} r={6.5} fill="#ffd98a" />)}<path d="M204 -30Q236 -24 246 -10H206Z" fill="#26365e" /></g>
+      {[[8, 200, 1230, 3.2], [9, 1200, 1260, 3.4], [10, 2200, 1220, 3.1]].map(([k, x, y, s]) => cloud(k, x, y, s, 400, 0.75))}
       {[[5, 700, 960, 2.4], [6, 1900, 1010, 2.8], [7, 2700, 930, 2.2]].map(([k, x, y, s]) => cloud(k, x, y, s, 620, 0.8))}
     </Camera>
   );
@@ -114,7 +115,7 @@ export const Memory = ({t}) => (
       <House t={t} mode="memory" /><Layer><Wife pose={her(memHer, t)} uid="m2" /><Ibrahim pose={him(memHim, t)} uid="m1" /></Layer>
     </Camera>
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 38%, rgba(255,240,210,.9) 88%)'}} />
-    <svg viewBox="0 0 1920 1080" style={{position: 'absolute'}}>{range(22).map((i) => { const r = rng(i + 80); const u = (t * (0.08 + r() * 0.1) + r()) % 1; return <circle key={i} cx={r() * 1920 + Math.sin(t + i) * 30} cy={1080 - u * 1100} r={5 + r() * 10} fill="#fff6d8" opacity={0.55 * Math.sin(u * Math.PI)} />; })}</svg>
+    <Stage>{range(22).map((i) => { const r = rng(i + 80); const u = (t * (0.08 + r() * 0.1) + r()) % 1; return <circle key={i} cx={r() * 1920 + Math.sin(t + i) * 30} cy={1080 - u * 1100} r={5 + r() * 10} fill="#fff6d8" opacity={0.55 * Math.sin(u * Math.PI)} />; })}</Stage>
   </AbsoluteFill>
 );
 
@@ -163,19 +164,26 @@ export const Split = ({t}) => {
   const w = her(splitHer, t);
   const heal = dark ? 1 - smooth(63.4, 64.2, t) : 1;
   const pan = {y: 430 + wobble(t, 4) * 5, zoom: 1.5, rot: 0};
+  // The divider is a line on the stage; in other formats it simply runs on past the 1920×1080 area.
+  const f = useFrame();
+  const h16 = f ? (f.w * f.out[1]) / f.out[0] : 1080;
+  const edge = (y) => 960 + ((540 - y) * 58) / 540;
+  const [y0, y1] = [540 - h16 / 2, 540 + h16 / 2];
+  const [left, width] = f ? [f.x - f.w / 2, f.w] : [0, 1920];
+  const [e0, e1] = [y0, y1].map((y) => ((edge(y) - left) / width) * 100);
   const half = (clip, children) => <AbsoluteFill style={{clipPath: clip}}>{children}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      {half('polygon(0 0, 53% 0, 47% 100%, 0 100%)', <Camera cam={{...pan, x: 760}}><Farm t={t} mode="dusk" /><Layer><Ibrahim pose={h} uid="s1" scarf between={<Phone arm={h.armFar} pose={h} at={h.handFar} />} /></Layer></Camera>)}
-      {half('polygon(53% 0, 100% 0, 100% 100%, 47% 100%)', <AbsoluteFill><Camera cam={{...pan, x: 1130}}><Room t={t} night={dark} /><Layer><Wife pose={w} uid="s2" between={<Phone arm={w.armFar} pose={w} at={w.handFar} />} /></Layer></Camera><AbsoluteFill style={{mixBlendMode: 'multiply', background: dark ? '#7682bd' : '#fff0dc'}} /></AbsoluteFill>)}
-      <svg viewBox="0 0 1920 1080" style={{position: 'absolute'}}>
-        <path d="M1018 0L902 1080" stroke="#fff4dc" strokeWidth={14} />
+      {half(`polygon(0 0, ${e0}% 0, ${e1}% 100%, 0 100%)`, <Camera cam={{...pan, x: 760}}><Farm t={t} mode="dusk" /><Layer><Ibrahim pose={h} uid="s1" scarf between={<Phone arm={h.armFar} pose={h} at={h.handFar} />} /></Layer></Camera>)}
+      {half(`polygon(${e0}% 0, 100% 0, 100% 100%, ${e1}% 100%)`, <AbsoluteFill><Camera cam={{...pan, x: 1130}}><Room t={t} night={dark} /><Layer><Wife pose={w} uid="s2" between={<Phone arm={w.armFar} pose={w} at={w.handFar} />} /></Layer></Camera><AbsoluteFill style={{mixBlendMode: 'multiply', background: dark ? '#7682bd' : '#fff0dc'}} /></AbsoluteFill>)}
+      <Stage>
+        <path d={`M${edge(y0)} ${y0}L${edge(y1)} ${y1}`} stroke="#fff4dc" strokeWidth={14} />
         {!dark && range(9).map((i) => { const u = (t * 0.33 + i / 9) % 1; return <path key={i} transform={`translate(${lerp(560, 1360, i % 2 ? u : 1 - u)} ${420 - Math.sin(u * Math.PI) * 210}) scale(${0.75 + Math.sin(u * Math.PI) * 0.65})`} d="M0 17C-28 -3 -17 -20 -7 -17Q-2 -16 0 -9Q2 -16 7 -17C17 -20 28 -3 0 17Z" fill="#ff4d6a" opacity={Math.sin(u * Math.PI)} />; })}
         <g transform={`translate(960 ${400 + Math.sin(t * 2) * 6}) scale(${(dark ? 4.6 : 4.2) * (1 + 0.06 * Math.max(0, Math.sin(t * 6.5)))})`}>
           {[-1, 1].map((d) => <g key={d} transform={`translate(${d * (1 - heal) * 7} ${(1 - heal) * 3}) rotate(${d * (1 - heal) * 13})`}><clipPath id={`sp${d}`}><path d={d < 0 ? 'M-40 -40H0L-5 -8L4 -1L-4 7L1 40H-40Z' : 'M40 -40H0L-5 -8L4 -1L-4 7L1 40H40Z'} /></clipPath><path clipPath={`url(#sp${d})`} d="M0 17C-28 -3 -17 -20 -7 -17Q-2 -16 0 -9Q2 -16 7 -17C17 -20 28 -3 0 17Z" fill={dark ? '#a31f3a' : '#e8304f'} stroke="#fff4dc" strokeWidth={1.4} /></g>)}
         </g>
         {dark && <g transform={`translate(1310 ${330}) scale(${easeBack(clamp((t - 64.2) / 0.35)) * 1.5})`}><path d="M-34 0V-24C-34 -70 34 -70 34 -24V0" fill="none" stroke="#e8c27c" strokeWidth={13} /><rect x={-50} y={-8} width={100} height={78} rx={12} fill="#e8a93c" stroke="#22161a" strokeWidth={5} /><path d="M0 20a11 11 0 0 1 6 20l4 18h-20l4 -18a11 11 0 0 1 6 -20z" fill="#22161a" /></g>}
-      </svg>
+      </Stage>
     </AbsoluteFill>
   );
 };
@@ -185,14 +193,14 @@ export const TableInsert = ({t}) => {
   const u = t - 49;
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{filter: 'blur(10px) brightness(.72)'}}><Camera cam={{x: 1130 + u * 8, y: 470, zoom: 1.9, rot: 0}}><Room t={t} /></Camera></AbsoluteFill>
-      <svg viewBox="0 0 1920 1080" style={{position: 'absolute', transform: `scale(${1.02 + u * 0.035}) translateX(${lerp(60, -70, clamp(u / 4.8))}px)`}}>
-        <Gradient id="ti" stops={[[0, '#9a6442'], [1, '#4a2b1f']]} /><path d="M-300 760H2300V1300H-300Z" fill="url(#ti)" /><path d="M-300 760H2300V776H-300Z" fill="#c98f60" />{range(7).map((i) => <path key={i} d={`M-300 ${810 + i * 42}C500 ${800 + i * 44} 1200 ${826 + i * 40} 2300 ${808 + i * 43}`} stroke="#5f3a28" strokeWidth={4} fill="none" opacity={0.6} />)}
+      <AbsoluteFill style={{filter: 'blur(10px) brightness(.72)', transform: useFrame() ? 'scale(1.05)' : undefined}}><Camera cam={{x: 1130 + u * 8, y: 470, zoom: 1.9, rot: 0}}><Room t={t} /></Camera></AbsoluteFill>
+      <Stage style={{transform: `scale(${1.02 + u * 0.035}) translateX(${lerp(60, -70, clamp(u / 4.8))}px)`}}>
+        <Gradient id="ti" stops={[[0, '#9a6442'], [1, '#4a2b1f']]} /><path d="M-300 760H2300V1300H-300Z" fill="url(#ti)" /><path d="M-300 1298H2300V3600H-300Z" fill="#4a2b1f" /><path d="M-300 760H2300V776H-300Z" fill="#c98f60" />{range(7).map((i) => <path key={i} d={`M-300 ${810 + i * 42}C500 ${800 + i * 44} 1200 ${826 + i * 40} 2300 ${808 + i * 43}`} stroke="#5f3a28" strokeWidth={4} fill="none" opacity={0.6} />)}
         <Glow id="ti-g" x={760} y={620} r={560} color="#ffcf85" opacity={0.45} />
         <ellipse cx={700} cy={836} rx={170} ry={20} fill="#2a1510" opacity={0.5} /><g transform="translate(700 826) scale(3.1)"><Perfume /></g><ellipse cx={1230} cy={846} rx={250} ry={24} fill="#2a1510" opacity={0.5} /><g transform="translate(1220 842) scale(3.3)"><Teacup t={t} /></g>
         {/* Scent drifting from the bottle */}
         {range(5).map((i) => { const k = (t * 0.3 + i / 5) % 1; return <path key={i} d={`M${710 + k * 160 + Math.sin(t * 1.5 + i) * 26} ${390 - k * 240}c-50 -44 40 -70 0 -116s50 -60 10 -100`} stroke="#d7b6ff" strokeWidth={15} fill="none" strokeLinecap="round" opacity={0.42 * Math.sin(k * Math.PI)} />; })}
-      </svg>
+      </Stage>
     </AbsoluteFill>
   );
 };
@@ -280,32 +288,36 @@ export const PoliceShot = ({t}) => (
 );
 
 // 14, 17 ── End cards ─────────────────────────────────────────────────────────
+/** Lettering of the end cards: the caption typeface in tall formats. */
+const useBig = () => (useFrame() ? {...big, fontFamily: 'Tiro Bangla', fontWeight: 400, WebkitTextStroke: '4px currentColor', textShadow: '0 6px 34px rgba(0,0,0,.75)', color: '#fff'} : big);
 const big = {fontFamily: 'Baloo Da 2', fontWeight: 800, WebkitTextStroke: '26px #12060c', paintOrder: 'stroke fill', whiteSpace: 'nowrap', lineHeight: 1.25};
 export const PartCard = ({t}) => {
+  const title = useBig();
   const k = easeBack(clamp((t - 85.15) / 0.4));
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{filter: 'blur(9px) brightness(.45)'}}><Outside t={85.2 + (t - 85.2) * 0.2} /></AbsoluteFill>
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 130}}><div style={{...big, fontSize: 250, color: '#ffd23f', transform: `scale(${lerp(2.2, 1, k)}) rotate(-4deg)`, opacity: clamp(k * 1.5)}}>পর্ব ১</div></AbsoluteFill>
+      <AbsoluteFill style={{filter: 'blur(9px) brightness(.45)', transform: useFrame() ? 'scale(1.05)' : undefined}}><Outside t={85.2 + (t - 85.2) * 0.2} /></AbsoluteFill>
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 130}}><div style={{color: '#ffd23f', ...title, fontSize: 250, transform: `scale(${lerp(2.2, 1, k)}) rotate(-4deg)`, opacity: clamp(k * 1.5)}}>পর্ব ১</div></AbsoluteFill>
     </AbsoluteFill>
   );
 };
 export const Cta = ({t}) => {
+  const title = useBig();
   const k = easeBack(clamp((t - 92.4) / 0.45));
   const typed = t > 93.3;
   const sent = easeBack(clamp((t - 94.05) / 0.35));
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{filter: 'blur(9px) brightness(.4)'}}><PoliceShot t={92.4} /></AbsoluteFill>
+      <AbsoluteFill style={{filter: 'blur(9px) brightness(.4)', transform: useFrame() ? 'scale(1.05)' : undefined}}><PoliceShot t={92.4} /></AbsoluteFill>
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', gap: 46, paddingBottom: 190, transform: `scale(${k})`}}>
-        <div style={{...big, fontSize: 176, color: '#ffd23f'}}>পার্ট ২ চান?</div>
+        <div style={{color: '#ffd23f', ...title, fontSize: 176}}>পার্ট ২ চান?</div>
         <div style={{display: 'flex', alignItems: 'center', gap: 28, width: 980, height: 150, borderRadius: 80, background: '#fff', padding: '0 24px 0 32px', boxSizing: 'border-box', fontFamily: 'Hind Siliguri', fontWeight: 600, fontSize: 62, color: typed ? '#14161f' : '#8d93a3', boxShadow: '0 14px 0 rgba(0,0,0,.45)'}}>
           <div style={{width: 94, height: 94, borderRadius: 99, background: 'linear-gradient(140deg,#5f7050,#a3242f)', flex: 'none'}} />
-          <div style={{flex: 1}}>{typed ? <span style={{fontFamily: 'Baloo Da 2', fontWeight: 800, fontSize: 92}}>২</span> : 'কমেন্ট লিখুন…'}{Math.floor(t * 3) % 2 === 0 && <span style={{color: '#c8102e'}}>|</span>}</div>
+          <div style={{flex: 1}}>{typed ? <span style={{fontFamily: title.fontFamily, fontWeight: title.fontWeight, fontSize: 92}}>২</span> : 'কমেন্ট লিখুন…'}{Math.floor(t * 3) % 2 === 0 && <span style={{color: '#c8102e'}}>|</span>}</div>
           <div style={{width: 112, height: 112, borderRadius: 99, background: typed ? '#c8102e' : '#c9cdd8', display: 'grid', placeItems: 'center', transform: `scale(${1 + 0.18 * Math.sin(sent * Math.PI)})`}}><svg width={62} height={62} viewBox="0 0 24 24"><path d="M2 21L23 12L2 3V10L17 12L2 14Z" fill="#fff" /></svg></div>
         </div>
       </AbsoluteFill>
-      <svg viewBox="0 0 1920 1080" style={{position: 'absolute'}}>{sent > 0 && range(8).map((i) => { const u = clamp((t - 94.1 - i * 0.05) / 1.2); return <path key={i} transform={`translate(${1395 + Math.sin(i * 2.1 + u * 4) * 90} ${520 - u * 430}) scale(${1.6 + (i % 3) * 0.5})`} d="M0 17C-28 -3 -17 -20 -7 -17Q-2 -16 0 -9Q2 -16 7 -17C17 -20 28 -3 0 17Z" fill="#ff4d6a" opacity={(1 - u) * (u > 0 ? 1 : 0)} />; })}</svg>
+      <Stage>{sent > 0 && range(8).map((i) => { const u = clamp((t - 94.1 - i * 0.05) / 1.2); return <path key={i} transform={`translate(${1395 + Math.sin(i * 2.1 + u * 4) * 90} ${520 - u * 430}) scale(${1.6 + (i % 3) * 0.5})`} d="M0 17C-28 -3 -17 -20 -7 -17Q-2 -16 0 -9Q2 -16 7 -17C17 -20 28 -3 0 17Z" fill="#ff4d6a" opacity={(1 - u) * (u > 0 ? 1 : 0)} />; })}</Stage>
     </AbsoluteFill>
   );
 };

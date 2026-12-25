@@ -5,6 +5,24 @@ const Ctx = createContext({x: 960, y: 540, zoom: 1, rot: 0});
 export const useCamera = () => useContext(Ctx);
 
 /**
+ * What the output shows. Shots are staged on a 1920×1080 stage; `null` shows exactly that.
+ * For other formats: {out: [w, h], w, x, screen}: `w` stage pixels wide, centred on world `x`
+ * (or stage x when `screen`). The height follows from the output shape, so scenery extends
+ * above and below the stage and nothing is stretched.
+ */
+const FrameCtx = createContext(null);
+export const Frame = FrameCtx.Provider;
+export const useFrame = () => useContext(FrameCtx);
+const viewOf = (f, cam) => {
+  if (!f) return {viewBox: '0 0 1920 1080', width: 1920, height: 1080};
+  const h = (f.w * f.out[1]) / f.out[0];
+  const cx = f.screen || !cam ? f.x : 960 + (f.x - cam.x) * cam.zoom;
+  return {viewBox: `${cx - f.w / 2} ${540 - h / 2} ${f.w} ${h}`, width: f.out[0], height: f.out[1]};
+};
+/** An SVG in stage coordinates, without a camera. */
+export const Stage = ({children, style}) => <svg {...viewOf(useFrame())} style={{position: 'absolute', display: 'block', ...style}}>{children}</svg>;
+
+/**
  * keys: {x, y, zoom, rot}: movement paths, or functions of time (tracking shots).
  * x/y is the scene point at the centre of frame. `shake` adds handheld life.
  */
@@ -20,7 +38,7 @@ export const cameraAt = (keys, t, shake = 1) => {
 
 export const Camera = ({cam, children}) => (
   <Ctx.Provider value={cam}>
-    <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{position: 'absolute', display: 'block'}}>
+    <svg {...viewOf(useFrame(), cam)} style={{position: 'absolute', display: 'block'}}>
       {children}
     </svg>
   </Ctx.Provider>

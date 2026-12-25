@@ -12,6 +12,7 @@ export const Root = () => (
   <>
     <Composition id="Film" component={Film} defaultProps={{subtitles: true, sound: true}} width={width} height={height} fps={fps} durationInFrames={VIDEO.duration * fps} />
     <Composition id="Episode01" component={Episode01} defaultProps={{subtitles: true, sound: true}} width={width} height={height} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
+    <Composition id="Episode01Vertical" component={Episode01} defaultProps={{subtitles: true, sound: true, portrait: true}} width={1080} height={1920} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
     <Folder name="Model-sheets">
       <Composition id="SheetNila" component={CharacterSheet} defaultProps={{who: 'nila'}} width={width} height={height} fps={fps} durationInFrames={150} />
       <Composition id="SheetAbir" component={CharacterSheet} defaultProps={{who: 'abir'}} width={width} height={height} fps={fps} durationInFrames={150} />
