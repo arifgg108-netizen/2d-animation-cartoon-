@@ -25,6 +25,8 @@
     "voice": "node scripts/voiceover.mjs && node scripts/lipsync.mjs",
     "lipsync": "node scripts/lipsync.mjs",
     "soundtrack": "node scripts/soundtrack.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "captions": "node scripts/captions.mjs",
+    "render:ep01": "remotion render Episode01 out/ep01.mp4"
   }
 }

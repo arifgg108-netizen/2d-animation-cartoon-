@@ -10,7 +10,7 @@ const tmp = path.join(ROOT, 'node_modules/.cache/check.mjs');
 await esbuild.build({
   stdin: {
     contents: `export {solve} from './engine/rig.js'; export {CAST} from './characters/cast.js';
-      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx';`,
+      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx';`,
     resolveDir: path.join(ROOT, 'src'),
   },
   bundle: true, format: 'esm', platform: 'node', outfile: tmp, jsx: 'automatic', external: ['react', 'react/jsx-runtime', 'remotion'], logLevel: 'error',
@@ -20,14 +20,14 @@ fs.rmSync(tmp);
 const {SCENES, VIDEO} = await import('../src/story/demo.js');
 
 let bad = 0;
-for (const s of SCENES.filter((q) => m[q.id])) {
-  for (const who of ['nila', 'abir']) {
-    const act = m[s.id][who];
+const jobs = SCENES.filter((q) => m[q.id]).flatMap((s) => ['nila', 'abir'].map((who) => [s.id, who, m[s.id][who], s.from, s.to]));
+for (const [name, who, act, from, to] of [...jobs, ...m.ACTS]) {
+  {
     let prev = null;
     let slip = [0, 0];
     let pop = [0, 0];
     const nan = [];
-    for (let f = Math.round(s.from * VIDEO.fps); f < s.to * VIDEO.fps; f++) {
+    for (let f = Math.round(from * VIDEO.fps); f < to * VIDEO.fps; f++) {
       const t = f / VIDEO.fps;
       const p = m.solve(who, m.CAST[who], act, t, 916);
       const feet = ['near', 'far'].map((k) => ({x: p.loco.x + p[k === 'near' ? 'legNear' : 'legFar'].ankle[0] * p.scale * Math.sign(p.face), down: p.loco[k].y === 0 && p.loco[k].lift < 6 && !p.jump}));
@@ -43,7 +43,7 @@ for (const s of SCENES.filter((q) => m[q.id])) {
     }
     const ok = slip[0] < 8 && pop[0] < 110 && !nan.length;
     if (!ok) bad++;
-    console.log(ok ? '✓' : '⚠', s.id.padEnd(8), who, `foot slip ≤ ${slip[0].toFixed(1)}px/frame at ${slip[1].toFixed(2)}s · fastest hand ${pop[0].toFixed(0)}px/frame at ${pop[1].toFixed(2)}s`, nan.length ? `INVALID at ${nan}` : '');
+    console.log(ok ? '✓' : '⚠', name.padEnd(9), who.padEnd(7), `foot slip ≤ ${slip[0].toFixed(1)}px/frame at ${slip[1].toFixed(2)}s · fastest hand ${pop[0].toFixed(0)}px/frame at ${pop[1].toFixed(2)}s`, nan.length ? `INVALID at ${nan}` : '');
   }
 }
 process.exit(bad ? 1 : 0);

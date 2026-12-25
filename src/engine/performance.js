@@ -1,4 +1,5 @@
 // Libraries of reusable acting: expressions, arm poses, mouth shapes.
+import ep01 from '../episodes/ep01/captions.json';
 import voice from '../generated/voice.json';
 import {LINES, VIDEO} from '../story/demo.js';
 import {clamp, lerp, rng} from './math.js';
@@ -44,6 +45,9 @@ export const ARMS = {
   hairHold: arm(124, 117, 0, 'open', [2, 1.2]),
   heart: arm(16, 128, 0, 'relax', [1.5, 0.8]),
   wipeTear: arm(38, 142, 8, 'relax', [2, 1.4]),
+  behind: arm(-44, 46, 0, 'fist'),
+  carry: arm(30, 62, 0, 'fist'),
+  wipeBrow: arm(96, 122, 0, 'relax', [5, 1.6]),
   slump: arm(4, 6, 0, 'relax', [1, 0.4]),
 };
 
@@ -66,12 +70,17 @@ const shapeAt = (track, f) => {
   return {...VISEMES[v], h: VISEMES[v].h * lerp(0.35, 1, o), on: track[f] ? 1 : 0};
 };
 
+// Every spoken line of every film: {who, at, duration, mouth}. Character names are unique across films.
+const SPOKEN = [
+  ...LINES.map((l) => ({who: l.who, at: l.at, ...voice[l.id]})),
+  ...ep01.lines.filter((l) => l.who).map((l) => ({who: l.who, at: l.start, duration: l.end - l.start, mouth: l.mouth})),
+];
+
 /** Mouth of a character at absolute time t, or null when silent. */
 export const speech = (who, t) => {
-  for (const line of LINES) {
-    const v = voice[line.id];
-    if (line.who !== who || t < line.at - 0.08 || t > line.at + v.duration + 0.12) continue;
-    const f = Math.floor((t - line.at) * VIDEO.fps + 1e-6);
+  for (const v of SPOKEN) {
+    if (v.who !== who || t < v.at - 0.08 || t > v.at + v.duration + 0.12) continue;
+    const f = Math.floor((t - v.at) * VIDEO.fps + 1e-6);
     // Light smoothing (co-articulation) with half a frame of anticipation; lip closures stay crisp.
     const [a, b, c] = [shapeAt(v.mouth, f - 1), shapeAt(v.mouth, f), shapeAt(v.mouth, f + 1)];
     const crisp = v.mouth[f]?.[0] === 'M';

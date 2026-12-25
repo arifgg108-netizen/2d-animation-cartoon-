@@ -9,9 +9,9 @@ export const CAST = {
   nila: {
     name: 'নীলা', sex: 'f', seed: 11, scale: 0.97, body: WOMAN, ink: '#2a1820',
     skin: '#d6a07a', skinDark: '#b67c59', skinLight: '#ebbd98', blush: '#d0605a',
-    hair: 'long', hairColor: '#1f141b', hairMid: '#35222d', hairLight: '#5c3d49',
+    hair: 'long', bindi: true, hairColor: '#1f141b', hairMid: '#35222d', hairLight: '#5c3d49',
     iris: '#5a3420', irisLight: '#9a6238', lip: '#a83246', lipLight: '#cc5a68', lipWidth: 4.6,
-    outfit: 'kurti', main: '#8c1f3f', mainDark: '#651230', mainLight: '#ab3553', trim: '#d9a94e',
+    outfit: 'kurti', sleeve: 1.42, main: '#8c1f3f', mainDark: '#651230', mainLight: '#ab3553', trim: '#d9a94e',
     legs: '#e4d6c3', legsDark: '#bfae98', shoe: '#2a1a20', shoeDark: '#170d12',
   },
   // Abir, 32. Charcoal blazer over an open-collar shirt, dark jeans, trimmed beard.
@@ -20,7 +20,25 @@ export const CAST = {
     skin: '#c08a62', skinDark: '#9a6846', skinLight: '#d9a67d', blush: '#b8604c',
     hair: 'quiff', hairColor: '#1b1519', hairMid: '#2e252b', hairLight: '#54474f',
     iris: '#3f2718', irisLight: '#7a4f30', lip: '#8f5444', lipLight: '#aa6b58', lipWidth: 3,
-    outfit: 'blazer', main: '#39424f', mainDark: '#272e39', mainLight: '#525d6d', trim: '#dfe7ee', trimDark: '#b3c0cc',
+    outfit: 'blazer', sleeve: 1.93, beard: 0.8, main: '#39424f', mainDark: '#272e39', mainLight: '#525d6d', trim: '#dfe7ee', trimDark: '#b3c0cc',
     legs: '#26334d', legsDark: '#192338', shoe: '#5a3826', shoeDark: '#38210f',
+  },
+  // Ibrahim, 26. Date-farm worker home from Saudi Arabia: sun-dark skin, rolled-up olive shirt, stubble.
+  ibrahim: {
+    name: 'ইব্রাহিম', sex: 'm', seed: 41, scale: 1.02, body: {...MAN, shoulder: 51}, ink: '#1f1820',
+    skin: '#b07a52', skinDark: '#87583a', skinLight: '#cd9669', blush: '#a8523f',
+    hair: 'short', hairColor: '#1a1417', hairMid: '#2d2327', hairLight: '#4f4145', beard: 0.42,
+    iris: '#3a2416', irisLight: '#754a2c', lip: '#86503f', lipLight: '#a16752', lipWidth: 3,
+    outfit: 'shirt', sleeve: 1.1, main: '#5f7050', mainDark: '#434f39', mainLight: '#7d8f6b', trim: '#d8cfae', trimDark: '#b3a987',
+    legs: '#4a3f3a', legsDark: '#332b28', shoe: '#4a2f22', shoeDark: '#2e1b12',
+  },
+  // His wife, 24. Teal cotton saree with a red border, hair in a low bun, red bangles.
+  wife: {
+    name: 'স্ত্রী', sex: 'f', seed: 53, scale: 0.96, body: WOMAN, ink: '#2a1820',
+    skin: '#cf976e', skinDark: '#ad7450', skinLight: '#e6b48d', blush: '#cc5a52',
+    hair: 'bun', hairColor: '#1c1218', hairMid: '#332029', hairLight: '#583a45',
+    iris: '#4c2c1b', irisLight: '#8f5a35', lip: '#b03a44', lipLight: '#d0646a', lipWidth: 4.4,
+    outfit: 'saree', sleeve: 0.62, main: '#1f7a7d', mainDark: '#14565b', mainLight: '#3a9a99', trim: '#c9303a', trimDark: '#8f1c28', blouse: '#a3242f', blouseDark: '#74161f',
+    legs: '#1f7a7d', legsDark: '#14565b', shoe: '#7a4a2c', shoeDark: '#53301b',
   },
 };

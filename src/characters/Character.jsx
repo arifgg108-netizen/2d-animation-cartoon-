@@ -48,32 +48,32 @@ const Hand = ({arm, c, flip}) => {
   );
 };
 
+/** cast.sleeve: where the sleeve ends; 0..1 = along the upper arm, 1..2 = along the forearm. */
 const Arm = ({arm, c, far}) => {
   const {sh, elbow, wrist} = arm;
   const [r0, r1, r2] = c.body.r.arm;
-  const main = far ? c.mainDark : c.main;
+  const top = c.outfit === 'saree' ? [c.blouse, c.blouseDark, c.blouse] : [c.main, c.mainDark, c.mainLight];
+  const main = far ? top[1] : top[0];
   const skin = far ? c.skinDark : c.skin;
-  const long = c.outfit === 'blazer';
-  const cuff = along(elbow, wrist, long ? 0.93 : 0.42);
-  const rc = long ? r2 + 0.5 : lerp(r1, r2, 0.42) + 3;
-  const bend = Math.abs(((arm.angle - 0 + 540) % 360) - 180);
-  const a = deg(elbow, wrist);
+  const suit = c.outfit === 'blazer';
+  const short = c.sleeve <= 1;
+  const cuff = short ? along(sh, elbow, c.sleeve) : along(elbow, wrist, c.sleeve - 1);
+  const extra = suit ? 0 : 2;
+  const rc = suit ? r2 + 0.5 : short ? lerp(r0, r1, c.sleeve) + 3 : lerp(r1, r2, c.sleeve - 1) + 3;
+  const bend = Math.abs(((arm.angle + 540) % 360) - 180);
+  const a = deg(short ? sh : elbow, short ? elbow : wrist);
   return (
     <g>
       <Hand arm={arm} c={far ? {...c, skin} : c} />
-      {long
+      {suit
         ? <Merged d={bone(along(elbow, wrist, 0.8), wrist, r2 - 2, r2 - 2.5)} fill={far ? c.trimDark : c.trim} ink={c.ink} />
-        : (
-          <g>
-            <Merged d={bone(elbow, wrist, r1, r2)} fill={skin} ink={c.ink} />
-            {[0.8, 0.87].map((k) => { const p = along(elbow, wrist, k); return <ellipse key={k} cx={p[0]} cy={p[1]} rx={2} ry={r2 + 2.2} transform={`rotate(${a} ${pt(p)})`} fill="none" stroke={c.trim} strokeWidth={2.6} />; })}
-          </g>
-        )}
-      <Merged d={bone(sh, elbow, r0, r1 + (long ? 0 : 2)) + bone(elbow, cuff, r1 + (long ? 0 : 2), rc)} fill={main} ink={c.ink}>
-        {!far && <path d={`M${pt(along(sh, elbow, 0.12))}L${pt(along(sh, elbow, 0.82))}`} stroke={c.mainLight} strokeWidth={r0 * 0.42} strokeLinecap="round" opacity={0.5} />}
-        {bend > 25 && <path d={`M${pt(along(elbow, sh, 0.13))}l${(wrist[0] - sh[0]) * 0.07} ${(wrist[1] - sh[1]) * 0.03}`} stroke={c.mainDark} strokeWidth={3} strokeLinecap="round" />}
-        {!long && <path transform={`translate(${pt(cuff)}) rotate(${a})`} d={`M${rc * 0.35} ${-rc * 0.9}Q${rc * 1.05} 0 ${rc * 0.35} ${rc * 0.9}`} stroke={c.trim} strokeWidth={5} fill="none" />}
-        {long && <g fill={c.ink}>{[0.72, 0.8].map((k) => { const p = along(elbow, wrist, k); return <circle key={k} cx={p[0] - 5} cy={p[1] + 5} r={2.3} />; })}</g>}
+        : <Merged d={(short ? bone(sh, elbow, r0 - 1, r1) : '') + bone(elbow, wrist, r1, r2)} fill={skin} ink={c.ink} />}
+      {c.sex === 'f' && [0.8, 0.87].map((k) => { const p = along(elbow, wrist, k); return <ellipse key={k} cx={p[0]} cy={p[1]} rx={2} ry={r2 + 2.2} transform={`rotate(${deg(elbow, wrist)} ${pt(p)})`} fill="none" stroke={c.trim} strokeWidth={2.6} />; })}
+      <Merged d={short ? bone(sh, cuff, r0 + 1, rc) : bone(sh, elbow, r0, r1 + extra) + bone(elbow, cuff, r1 + extra, rc)} fill={main} ink={c.ink}>
+        {!far && <path d={`M${pt(along(sh, elbow, 0.12))}L${pt(along(sh, elbow, Math.min(0.82, c.sleeve * 0.8)))}`} stroke={top[2]} strokeWidth={r0 * 0.42} strokeLinecap="round" opacity={0.5} />}
+        {bend > 25 && !short && <path d={`M${pt(along(elbow, sh, 0.13))}l${(wrist[0] - sh[0]) * 0.07} ${(wrist[1] - sh[1]) * 0.03}`} stroke={c.mainDark} strokeWidth={3} strokeLinecap="round" />}
+        {!suit && <path transform={`translate(${pt(cuff)}) rotate(${a})`} d={`M${rc * 0.35} ${-rc * 0.9}Q${rc * 1.05} 0 ${rc * 0.35} ${rc * 0.9}`} stroke={c.outfit === 'shirt' ? c.mainDark : c.trim} strokeWidth={5} fill="none" />}
+        {suit && <g fill={c.ink}>{[0.72, 0.8].map((k) => { const p = along(elbow, wrist, k); return <circle key={k} cx={p[0] - 5} cy={p[1] + 5} r={2.3} />; })}</g>}
       </Merged>
     </g>
   );
@@ -170,6 +170,63 @@ const Kurti = ({s, c, id}) => {
   );
 };
 
+/** Everyday buttoned shirt, worn untucked. */
+const Shirt = ({s, c, id}) => {
+  const H = c.body.torso;
+  const f = s.flap * 5;
+  const drag = s.drag * 16;
+  const d = `M-24 ${-H + 3}C-40 ${-H + 8} -60 ${-H + 12} -67 ${-H + 38}C-62 -120 -50 -60 -${50 + drag} ${40 + f}Q-20 ${56 + f} 2 ${48 + f}Q26 ${56 + f} ${51 - drag * 0.4} ${36 + f}C50 -56 60 -120 61 ${-H + 38}C58 ${-H + 13} 42 ${-H + 8} 29 ${-H + 3}Z`;
+  return (
+    <>
+      <clipPath id={id}><path d={d} /></clipPath>
+      <path d={d} fill={c.main} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" />
+      <g clipPath={`url(#${id})`}>
+        <path d={`M-90 ${-H}H-32C-50 -140 -32 -60 -42 70H-90Z`} fill={c.mainDark} opacity={0.7} /><path d={`M44 ${-H}C62 -130 46 -60 56 70H90V${-H}Z`} fill={c.mainDark} opacity={0.5} />
+        <path d={`M17 ${-H + 44}C21 -100 17 -20 15 70M29 ${-H + 44}C32 -100 28 -20 26 70`} stroke={c.mainDark} strokeWidth={3} fill="none" />{[-142, -106, -70, -34, 2].map((y) => <circle key={y} cx={23} cy={y} r={3} fill={c.trim} />)}
+        <path d={`M-38 ${-H + 74}h38v40q-19 14 -38 0z`} fill={c.main} stroke={c.mainDark} strokeWidth={3} /><path d={`M-38 ${-H + 84}h38`} stroke={c.mainDark} strokeWidth={3} />
+        <path d="M-46 -34Q-28 -26 -12 -32M46 -44Q36 -38 32 -40M-44 0Q-30 6 -18 0" stroke={c.mainDark} strokeWidth={3} fill="none" strokeLinecap="round" />
+        <path d={`M-12 ${-H - 4}L17 ${-H + 48}L34 ${-H - 4}Z`} fill={c.skinDark} />
+      </g>
+      <path d={`M-16 ${-H - 7}L-26 ${-H + 14}L4 ${-H + 44}L17 ${-H + 26}ZM34 ${-H - 7}L44 ${-H + 14}L28 ${-H + 42}L18 ${-H + 26}Z`} fill={c.mainLight} stroke={c.ink} strokeWidth={3} strokeLinejoin="round" />
+    </>
+  );
+};
+
+/** Saree: blouse, ankle-length pleated drape, and the anchal over the shoulder. */
+const Saree = ({s, c, id}) => {
+  const H = c.body.torso;
+  const local = (p) => p[0] - s.hip[0];
+  const feet = [s.legNear.ankle, s.legFar.ankle, s.legNear.knee, s.legFar.knee].map(local);
+  const back = -s.drag * 34 + s.flap * 7;
+  const l = Math.min(...feet, -10) - 34 + Math.min(0, back);
+  const r = Math.max(...feet, 10) + 34 + Math.max(0, back) * 0.4;
+  const y = c.body.hip - 22;
+  const w = wobble(s.t * 1.3, 4) * 5;
+  const hem = `C${lerp(l, r, 0.3)} ${y + 9 + w} ${lerp(l, r, 0.65)} ${y + 9 - w} ${r} ${y - 3}`;
+  const skirt = `M-33 -72C-34 -50 -48 -26 -47 8C-48 120 ${l + 6} 260 ${l} ${y}${hem}C${r - 6} 250 48 110 45 6C45 -28 31 -52 32 -72Z`;
+  const top = `M-15 ${-H + 2}C-28 ${-H + 8} -46 ${-H + 12} -50 ${-H + 32}C-48 ${-H + 62} -40 -104 -34 -66H32C40 -92 49 -106 46 -124C46 ${-H + 60} 48 ${-H + 44} 45 ${-H + 30}C42 ${-H + 11} 28 ${-H + 7} 19 ${-H + 2}Z`;
+  return (
+    <>
+      <clipPath id={id}><path d={skirt} /></clipPath><clipPath id={`${id}2`}><path d={top} /></clipPath>
+      <path d={top} fill={c.blouse} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" />
+      <g clipPath={`url(#${id}2)`}><path d="M-60 -86H60V-60H-60Z" fill={c.skin} /><path d="M-60 -86H-14V-60H-60Z" fill={c.skinDark} opacity={0.6} /><path d={`M-20 ${-H - 4}Q-4 ${-H + 40} 9 ${-H + 44}Q22 ${-H + 34} 25 ${-H - 4}Z`} fill={c.skin} stroke={c.blouseDark} strokeWidth={5} /><path d={`M-13 ${-H + 4}Q7 ${-H + 34} 22 ${-H + 4}`} stroke="#e0b04e" strokeWidth={2.6} fill="none" /><circle cx={7} cy={-H + 23} r={4} fill="#e0b04e" /></g>
+      <path d={skirt} fill={c.main} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" />
+      <g clipPath={`url(#${id})`}>
+        <path d={`M-70 -80H-22C-36 0 ${l + 30} 200 ${l + 26} ${y + 20}H${l - 30}Z`} fill={c.mainDark} opacity={0.75} />
+        {range(6).map((i) => <path key={i} d={`M${2 + i * 5} -64Q${4 + i * 8} 120 ${lerp(l, r, 0.42 + i * 0.09)} ${y}`} stroke={i % 2 ? c.mainLight : c.mainDark} strokeWidth={3.6} fill="none" opacity={0.75} />)}
+        {range(16).map((i) => { const v = 0.2 + ((i * 7) % 10) / 13; const u = 0.12 + ((i * 5) % 8) / 26; return <circle key={i} cx={lerp(lerp(-40, 40, u), lerp(l, r, u), v)} cy={v * y} r={3.4} fill="#f0d9a0" opacity={0.75} />; })}
+        <path d={`M${l} ${y}${hem}`} fill="none" stroke={c.trim} strokeWidth={26} /><path d={`M${l} ${y - 19}C${lerp(l, r, 0.3)} ${y - 10 + w} ${lerp(l, r, 0.65)} ${y - 10 - w} ${r} ${y - 22}`} fill="none" stroke="#f0d9a0" strokeWidth={2.6} />
+      </g>
+      {/* Anchal: waist (front) → near shoulder → hangs down the back */}
+      <path d={`M-52 ${-H + 24}C-72 -120 ${-74 - s.drag * 40 + s.flap * 5} -20 ${-82 - s.drag * 90 + s.flap * 9 + w} 76L${-46 - s.drag * 74 + w} 84C${-50 - s.drag * 30} -20 -44 -120 -30 ${-H + 14}Z`} fill={c.mainDark} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
+      <path d={`M${-82 - s.drag * 90 + s.flap * 9 + w} 66L${-46 - s.drag * 74 + w} 74`} stroke={c.trim} strokeWidth={15} />
+      <path d={`M-52 ${-H + 26}C-46 ${-H + 10} -34 ${-H + 7} -22 ${-H + 8}C0 -150 34 -110 45 -40L34 -14C10 -46 -30 -84 -50 -120Z`} fill={c.main} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
+      <path d={`M-19 ${-H + 11}C2 -148 34 -110 43 -44`} stroke={c.trim} strokeWidth={8} fill="none" strokeLinecap="round" /><path d={`M-38 ${-H + 22}C-24 -130 8 -92 32 -36M-48 -136C-34 -104 -6 -76 20 -40`} stroke={c.mainDark} strokeWidth={3} fill="none" opacity={0.8} />
+    </>
+  );
+};
+const TOPS = {kurti: Kurti, blazer: Blazer, shirt: Shirt, saree: Saree};
+
 const HEAD = {
   m: 'M-52 -96C-56 -146 -22 -172 8 -171C40 -170 60 -146 59 -106C59 -90 57 -74 56 -58C54 -36 43 -15 29 -4C21 3 7 3 -3 -2C-21 -10 -37 -26 -42 -46C-48 -62 -51 -78 -52 -96Z',
   f: 'M-48 -96C-52 -146 -22 -170 8 -169C38 -168 56 -144 55 -106C55 -86 53 -68 48 -52C42 -31 30 -12 21 -4C14 2 6 2 -1 -3C-17 -13 -34 -31 -40 -50C-45 -64 -47 -80 -48 -96Z',
@@ -254,7 +311,7 @@ const BackHair = ({s, c, uid}) => {
   );
 };
 
-const Head = ({s, c, uid}) => {
+const Head = ({s, c, uid, scarf}) => {
   const {head, e} = s;
   const f = c.sex === 'f';
   const id = `${uid}-h`;
@@ -284,9 +341,9 @@ const Head = ({s, c, uid}) => {
         {!f && (
           /* Short beard with a clean cheek line, joined to a moustache */
           <g fill={c.hairColor}>
-            <path d={`M-60 -92L-40 -80C-38 -58 -30 -46 -14 -42C-4 -40 -2 ${-46 + fy} ${8 + fx} ${-45 + fy}Q${18 + fx} ${-49 + fy} ${28 + fx} ${-45 + fy}C38 -42 46 -48 51 -62L66 -70V16H-60Z`} opacity={0.8} />
+            <path d={`M-60 -92L-40 -80C-38 -58 -30 -46 -14 -42C-4 -40 -2 ${-46 + fy} ${8 + fx} ${-45 + fy}Q${18 + fx} ${-49 + fy} ${28 + fx} ${-45 + fy}C38 -42 46 -48 51 -62L66 -70V16H-60Z`} opacity={c.beard} />
             <path d={`M${-1 + fx} ${-31 + fy}C${-1 + fx} ${-40 + fy} ${9 + fx} ${-41 + fy} ${15 + fx} ${-40 + fy}C${23 + fx} ${-41 + fy} ${33 + fx} ${-40 + fy} ${33 + fx} ${-31 + fy}C${32 + fx} ${-17 + fy + jaw} ${0 + fx} ${-17 + fy + jaw} ${-1 + fx} ${-31 + fy}Z`} fill={c.skin} />
-            <path d={`M${13 + fx} ${-14 + fy + jaw}q4 -3 8 0l-2 7h-4z`} />
+            <path d={`M${13 + fx} ${-14 + fy + jaw}q4 -3 8 0l-2 7h-4z`} opacity={c.beard} />
           </g>
         )}
       </g>
@@ -303,15 +360,36 @@ const Head = ({s, c, uid}) => {
         <path d={`M9 -54q-3 3 0 5`} stroke={c.skinDark} strokeWidth={2.6} fill="none" strokeLinecap="round" />
         <g transform={`translate(${f ? 15 : 16} -30)`}><Mouth {...m} uid={uid} c={c} /></g>
         <Tears s={s} x={-16} y={-68} /><Tears s={s} x={40} y={-68} />
-        {f && <circle cx={13} cy={-110} r={3} fill={c.lip} />}
+        {c.bindi && <circle cx={13} cy={-110} r={3} fill={c.lip} />}
       </g>
-      {f ? (
+      {c.hair === 'bun' && (
+        <g>
+          <path d="M22 -160C2 -158 -30 -140 -39 -104C-42 -92 -43 -84 -48 -74C-56 -66 -64 -72 -66 -96C-66 -156 -28 -188 12 -187C52 -186 72 -152 68 -108C67 -96 64 -84 59 -76C55 -84 54 -92 50 -104C46 -126 40 -146 22 -160Z" fill={c.hairColor} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
+          <g fill="none" strokeLinecap="round"><path d="M14 -176C-18 -172 -46 -148 -54 -104M22 -170C-4 -164 -34 -146 -44 -112" stroke={c.hairMid} strokeWidth={6} /><path d="M4 -180C-26 -172 -52 -146 -58 -100M32 -176C50 -164 60 -140 60 -112" stroke={c.hairLight} strokeWidth={3} opacity={0.85} /><path d={`M-44 -84Q-50 -60 ${-44 - s.drag * 14 + wobble(s.t, 2) * 3} -38`} stroke={c.hairColor} strokeWidth={3.4} /></g>
+        </g>
+      )}
+      {c.hair === 'short' && (
+        <g>
+          <path d="M-55 -76C-62 -108 -58 -140 -40 -156L-26 -128C-36 -120 -41 -100 -41 -80Z" fill={c.hairMid} stroke={c.ink} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M-52 -122C-62 -156 -34 -184 4 -187C44 -188 68 -164 66 -122C62 -128 58 -134 54 -142C44 -134 34 -132 24 -138C12 -130 0 -130 -8 -137C-18 -130 -40 -124 -52 -122Z" fill={c.hairColor} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" />
+          <path d="M-40 -136C-34 -158 -10 -172 14 -174M-14 -146C0 -160 24 -168 44 -160M26 -148C36 -154 48 -154 56 -146" stroke={c.hairLight} strokeWidth={3.4} fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {scarf && (
+        <g>
+          <pattern id={`${uid}-sc`} width={15} height={15} patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width={15} height={15} fill="#f6ead6" /><rect width={7.5} height={15} fill="#c5362f" opacity={0.65} /><rect width={15} height={7.5} fill="#c5362f" opacity={0.65} /></pattern>
+          <path d={`M-58 -96C-70 -60 ${-78 - s.drag * 20} -30 ${-76 - s.drag * 40 + wobble(s.t * 2, 3) * 6} 6L-46 -4C-46 -40 -44 -70 -40 -100Z`} fill={`url(#${uid}-sc)`} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
+          <path d="M-62 -108C-74 -164 -36 -200 8 -200C52 -200 78 -168 70 -118C44 -136 -20 -134 -62 -108Z" fill={`url(#${uid}-sc)`} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" /><path d="M-62 -112C-34 -150 36 -156 70 -122M-54 -140C-20 -172 40 -172 64 -146" stroke="#8f2722" strokeWidth={3} fill="none" opacity={0.6} />
+        </g>
+      )}
+      {c.hair === 'long' && (
         <g>
           {/* Side-parted hair with loose locks framing the face */}
           <path d={`M22 -160C2 -158 -30 -138 -38 -102C-42 -78 -46 -52 ${-50 - s.drag * 14} -22C${-56 - s.drag * 20} -4 ${-60 - s.drag * 24} 6 ${-64 - s.drag * 28} 14C-72 -20 -70 -60 -66 -96C-66 -156 -28 -188 12 -187C52 -186 72 -152 69 -106C68 -80 66 -58 ${62 - s.drag * 5} -36C${60 - s.drag * 8} -24 ${60 - s.drag * 9} -14 ${64 - s.drag * 12} -4C50 -22 52 -60 50 -92C48 -122 40 -146 22 -160Z`} fill={c.hairColor} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
           <g fill="none" strokeLinecap="round"><path d="M14 -176C-18 -172 -46 -148 -52 -108M22 -170C-4 -164 -34 -146 -44 -112" stroke={c.hairMid} strokeWidth={6} /><path d="M4 -180C-26 -172 -52 -146 -57 -104C-58 -80 -58 -50 -58 -26M32 -176C50 -164 60 -140 60 -108L58 -70" stroke={c.hairLight} strokeWidth={3} opacity={0.85} /></g>
         </g>
-      ) : (
+      )}
+      {c.hair === 'quiff' && (
         <g>
           {/* Faded sides, swept-up quiff */}
           <path d="M-56 -72C-64 -108 -58 -144 -36 -160L-24 -128C-36 -120 -40 -100 -40 -78Z" fill={c.hairMid} stroke={c.ink} strokeWidth={4} strokeLinejoin="round" />
@@ -324,22 +402,23 @@ const Head = ({s, c, uid}) => {
 };
 
 /** Draws a solved pose. `between` is painted between body and near arm (held props). */
-export const Character = ({cast: c, pose: s, groundY, uid, between, light = 0.3}) => {
+export const Character = ({cast: c, pose: s, groundY, uid, between, light = 0.3, scarf = false}) => {
   const place = `translate(${s.loco.x} ${groundY - s.jump}) scale(${s.scale * s.face} ${s.scale})`;
-  const Top = c.outfit === 'kurti' ? Kurti : Blazer;
+  const Top = TOPS[c.outfit];
   const [nx, ny] = s.neck;
   const rn = c.body.r.neck;
   return (
     <g>
       <ellipse cx={s.loco.x} cy={groundY + 4} rx={92 * s.scale} ry={11 * s.scale} fill="#07060c" opacity={light} />
       <g transform={place}>
-        {c.sex === 'f' && <BackHair s={s} c={c} uid={uid} />}
+        {c.hair === 'bun' && <g transform={headPlace(s, c)}><circle cx={-66} cy={-58} r={33} fill={c.hairColor} stroke={c.ink} strokeWidth={6} /><path d="M-86 -70Q-66 -88 -48 -66M-88 -54Q-70 -66 -54 -40" stroke={c.hairLight} strokeWidth={3} fill="none" strokeLinecap="round" /></g>}
+        {c.hair === 'long' && <BackHair s={s} c={c} uid={uid} />}
         <Arm arm={s.armFar} c={c} far />
         <Leg leg={s.legFar} c={c} far />
         <Leg leg={s.legNear} c={c} />
         <Merged d={bone([nx, ny + 14], [s.head.p[0] - 3, s.head.p[1] - 14], rn + 3, rn)} fill={c.skinDark} ink={c.ink} />
         <g transform={`translate(${pt(s.hip)}) rotate(${s.lean})`}><Top s={s} c={c} id={`${uid}-t`} /></g>
-        <Head s={s} c={c} uid={uid} />
+        <Head s={s} c={c} uid={uid} scarf={scarf} />
       </g>
       {between}
       <g transform={place}><Arm arm={s.armNear} c={c} /></g>

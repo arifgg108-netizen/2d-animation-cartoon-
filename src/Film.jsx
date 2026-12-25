@@ -1,5 +1,6 @@
-import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, cancelRender, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {useFonts} from './engine/fonts.js';
 import {clamp, easeBack, smooth} from './engine/math.js';
 import {TRANSITIONS} from './engine/transitions.jsx';
 import voice from './generated/voice.json';
@@ -17,22 +18,6 @@ const GRADE = {
   phone: [],
   balcony: [['multiply', 'linear-gradient(120deg, #c3ccf2, #d8d0ee 55%, #ffe6da)'], ['soft-light', 'linear-gradient(120deg, rgba(70,100,210,.28), rgba(255,150,110,.35))']],
   street: [['multiply', 'linear-gradient(180deg, #c2cdec, #c9d1f0 60%, #a6b0dc)'], ['soft-light', 'linear-gradient(160deg, rgba(70,110,190,.28), rgba(255,180,90,.28))']],
-};
-
-const FONTS = [
-  ['Hind Siliguri', '600', 'hind-siliguri', 'bengali'], ['Hind Siliguri', '600', 'hind-siliguri', 'latin'],
-  ['Baloo Da 2', '700', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '700', 'baloo-da-2', 'latin'],
-];
-const useFonts = () => {
-  const [handle] = useState(() => delayRender('Loading Bengali fonts'));
-  useEffect(() => {
-    Promise.all(FONTS.map(async ([family, weight, file, subset]) => {
-      const face = new FontFace(family, `url(${staticFile(`fonts/${file}-${subset}-${weight}-normal.woff2`)}) format('woff2')`, {
-        weight, unicodeRange: subset === 'latin' ? 'U+0000-00FF, U+2000-206F' : 'U+0951-0952, U+0964-0965, U+0980-09FF, U+200C-200D, U+20B9, U+25CC',
-      });
-      document.fonts.add(await face.load());
-    })).then(() => continueRender(handle), cancelRender);
-  }, [handle]);
 };
 
 /** The title is one word-mark that cracks in two and slips apart. */
