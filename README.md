@@ -1,1 +1,99 @@
-# 2d-animation-cartoon-
+# Bangla Toon Studio
+
+A 2D cartoon production system for Bengali storytelling, built with Remotion, React, SVG and JavaScript.
+Characters are jointed SVG rigs that are posed on every frame. No images, no slideshow.
+
+It is made for mature social and relationship drama: adult characters, realistic proportions, restrained acting, cinematic night lighting.
+
+The demo film, **ভাঙা বিশ্বাস** (*Broken Trust*), is 30 seconds long, 1920×1080, 30 fps.
+Nila (28) finds another woman's messages on the phone of her husband Abir (32). Four scenes: apartment, phone insert, balcony, rainy street.
+
+## Quick start
+
+Needs Node.js 18 or newer.
+
+```bash
+npm install
+npm run dev        # preview: opens Remotion Studio in the browser
+npm run render     # export: writes out/film.mp4 (Full HD, H.264 + AAC)
+```
+
+The voices, music and fonts are already in the repository, so nothing else is needed for the demo.
+The first render downloads a headless Chrome. To use one you already have:
+`REMOTION_BROWSER=/path/to/chrome-headless-shell npm run render`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Live preview with timeline; edits show up instantly |
+| `npm run preview` | Fast half-size MP4 → `out/preview.mp4` |
+| `npm run render` | Final MP4 → `out/film.mp4` |
+| `npm run render:no-subtitles` | Final MP4 without subtitles |
+| `npm run sheet` | Character model sheets (expressions, walk, run, gestures) as PNG |
+| `npm run check` | Motion QA: sliding feet, popping limbs |
+| `npm run voice:setup` | Once: downloads the offline Bengali voices and speech recogniser (~480 MB) |
+| `npm run voice` | Bengali text → voice files → lip-sync |
+| `npm run lipsync` | Lip-sync only, e.g. for your own recordings |
+| `npm run soundtrack` | Re-synthesises music and sound effects |
+
+Render options go after `--`: `npm run render -- --concurrency=4`, `-- --frames=0-299`, `-- --crf=14` (higher quality).
+In Studio you can also press **Render** and pick settings there.
+
+## How it is organised
+
+```
+src/story/demo.js        script, line timing, scene order, voices   ← start here
+src/scenes/*.jsx         acting cues and camera moves per scene
+src/characters/cast.js   model sheet: body, colours, hair, outfit of each character
+src/characters/          the SVG character drawing
+src/backgrounds/         apartment, balcony, street; reusable parts (skyline, rain, lamp glow…)
+src/engine/              rig, walk/run, expressions, lip-sync, camera, transitions
+scripts/                 voice, lip-sync, soundtrack, motion check
+```
+
+Every scene draws characters from `cast.js` through the same rig, which is what keeps them consistent.
+All cues use one clock: seconds of film time.
+
+## Directing a character
+
+A performance is a set of cue tracks: `[time, value, blend seconds]`.
+
+```js
+const nila = {
+  x: [[26.5, 1330], [30.3, 2380]],              // path; walking or running follows from the speed
+  y: [[4.0, 4.6, 120]],                         // jumps: take-off, landing, height
+  facing: [[0, 1], [3.7, -1]],                  // 1 = right, -1 = left
+  emotion: [[0, 'waiting'], [3.7, 'suspicious', 0.4]],
+  near: [[0, 'relax'], [16.9, 'wipeTear', 0.6]], // arm nearest the camera
+  far: [[0, 'relax'], [12.9, 'accuse', 0.4]],   // other arm; {reach: [x, y]} grabs a point
+  look: [[0, [0.6, 0]]],                        // gaze: forward, down
+  tilt, turn, lean, squat                       // optional numbers
+};
+```
+
+- **Emotions:** neutral, waiting, suspicious, angry, hurt, crying (with tears), bitter, shocked, guilty, casual, pleading, broken, warm, laugh
+- **Arms:** relax, bag, pocket, crossed, hold, showPhone, shrug, explain, plead, accuse, stop, call, neck, hairHold, heart, wipeTear, slump
+- Blinking, breathing, lip-sync, hair and cloth motion are automatic.
+- **Camera:** `{x, y, zoom, rot}` paths, or a function of time for tracking shots. Backgrounds use `<Layer depth>` for parallax.
+- **Transitions:** `whip`, `push`, `dissolve`; set in `SCENES`.
+
+## Changing the dialogue
+
+1. Edit `LINES` in `src/story/demo.js` (`who`, `at`, `text`).
+2. `npm run voice` (after `npm run voice:setup`). It warns if lines overlap.
+
+**Using real voice actors (recommended for release):** save each line as a 16-bit PCM WAV over
+`public/voice/l01.wav`, `l02.wav`… and run `npm run lipsync`. The mouths re-sync to the recording.
+With the recogniser installed, mouth shapes are timed to the recognised letters; without it they are spread over the voiced audio.
+
+## Making a longer film
+
+Add a background and a scene file, register the scene in `COMPONENTS`, `STEPS` and `GRADE` in `src/Film.jsx`,
+add it to `SCENES`, and raise `VIDEO.duration`. Then lengthen the score in `scripts/soundtrack.mjs`, or replace `public/audio/music.mp3`.
+A new character is a new entry in `cast.js` (sex `f`/`m`, hair `long`/`quiff`, outfit `kurti`/`blazer`, any colours) plus a voice in `VOICES`.
+
+## Licences to check before publishing
+
+- **Remotion** is free for individuals and small companies; larger companies need a licence: https://remotion.dev/license
+- **Voice models:** Coqui `bn/custom/vits-female` (Nila, narrator) and Mycroft Mimic 3 `bn/multi_low` (Abir), packaged by sherpa-onnx. Check their terms before commercial use, or use your own recordings.
+- **Fonts:** Hind Siliguri and Baloo Da 2, SIL Open Font License.
+- Characters, backgrounds, music and sound effects are generated by the code in this repository.

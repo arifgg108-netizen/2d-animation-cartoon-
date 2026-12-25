@@ -1,0 +1,49 @@
+// Motion QA: solves every frame and reports sliding feet and popping limbs.
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+import {ROOT} from './lib.mjs';
+
+const require = createRequire(import.meta.url);
+const esbuild = require('esbuild');
+const tmp = path.join(ROOT, 'node_modules/.cache/check.mjs');
+await esbuild.build({
+  stdin: {
+    contents: `export {solve} from './engine/rig.js'; export {CAST} from './characters/cast.js';
+      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx';`,
+    resolveDir: path.join(ROOT, 'src'),
+  },
+  bundle: true, format: 'esm', platform: 'node', outfile: tmp, jsx: 'automatic', external: ['react', 'react/jsx-runtime', 'remotion'], logLevel: 'error',
+});
+const m = await import(tmp);
+fs.rmSync(tmp);
+const {SCENES, VIDEO} = await import('../src/story/demo.js');
+
+let bad = 0;
+for (const s of SCENES.filter((q) => m[q.id])) {
+  for (const who of ['nila', 'abir']) {
+    const act = m[s.id][who];
+    let prev = null;
+    let slip = [0, 0];
+    let pop = [0, 0];
+    const nan = [];
+    for (let f = Math.round(s.from * VIDEO.fps); f < s.to * VIDEO.fps; f++) {
+      const t = f / VIDEO.fps;
+      const p = m.solve(who, m.CAST[who], act, t, 916);
+      const feet = ['near', 'far'].map((k) => ({x: p.loco.x + p[k === 'near' ? 'legNear' : 'legFar'].ankle[0] * p.scale * Math.sign(p.face), down: p.loco[k].y === 0 && p.loco[k].lift < 6 && !p.jump}));
+      const hands = [p.armNear.wrist, p.armFar.wrist];
+      if ([...hands.flat(), ...p.legNear.knee, ...p.legFar.knee, p.mouth.h].some((v) => !Number.isFinite(v))) nan.push(t);
+      // A path that starts at speed does so off camera; ignore its first moments.
+      const entering = Math.abs(t - act.x[0][0]) < 0.12;
+      if (prev && !entering && Math.sign(prev.face) === Math.sign(p.face)) {
+        feet.forEach((q, i) => { if (q.down && prev.feet[i].down) { const d = Math.abs(q.x - prev.feet[i].x); if (d > slip[0]) slip = [d, t]; } });
+        hands.forEach((h, i) => { const d = Math.hypot(h[0] - prev.hands[i][0], h[1] - prev.hands[i][1]); if (d > pop[0]) pop = [d, t]; });
+      }
+      prev = {feet, hands, face: p.face};
+    }
+    const ok = slip[0] < 8 && pop[0] < 110 && !nan.length;
+    if (!ok) bad++;
+    console.log(ok ? '✓' : '⚠', s.id.padEnd(8), who, `foot slip ≤ ${slip[0].toFixed(1)}px/frame at ${slip[1].toFixed(2)}s · fastest hand ${pop[0].toFixed(0)}px/frame at ${pop[1].toFixed(2)}s`, nan.length ? `INVALID at ${nan}` : '');
+  }
+}
+process.exit(bad ? 1 : 0);

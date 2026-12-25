@@ -1,0 +1,30 @@
+{
+  "name": "bangla-toon-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "2D cartoon animation production system for Bengali storytelling (Remotion + React + SVG)",
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "sherpa-onnx-node": "1.13.8"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "preview": "remotion render Film out/preview.mp4 --scale=0.5 --crf=26",
+    "render": "remotion render Film out/film.mp4",
+    "render:no-subtitles": "remotion render Film out/film-no-subtitles.mp4 --props=props/no-subtitles.json",
+    "sheet": "remotion still SheetNila out/sheet-nila.png && remotion still SheetAbir out/sheet-abir.png",
+    "voice:setup": "node scripts/setup-models.mjs",
+    "voice": "node scripts/voiceover.mjs && node scripts/lipsync.mjs",
+    "lipsync": "node scripts/lipsync.mjs",
+    "soundtrack": "node scripts/soundtrack.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}
