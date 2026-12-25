@@ -27,6 +27,6 @@
     "soundtrack": "node scripts/soundtrack.mjs",
     "check": "node scripts/check.mjs",
     "captions": "node scripts/captions.mjs",
-    "render:ep01": "remotion render Episode01 out/ep01.mp4"
+    "render:ep01": "remotion render Episode01 out/ep01.mp4 && node scripts/loudness.mjs out/ep01.mp4"
   }
 }

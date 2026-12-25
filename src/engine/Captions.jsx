@@ -37,7 +37,7 @@ export const Captions = ({items, t, accent = /$^/, bottom = 64, size = 98}) => {
       <div style={{display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', fontFamily: 'Baloo Da 2', fontWeight: 800, fontSize: size, lineHeight: 1.32, transform: `translateY(${(1 - easeBack(enter)) * 26}px) scale(${0.9 + 0.1 * easeBack(enter)})`, opacity: clamp(enter * 2)}}>
         {p.words.map((w, i) => {
           const pop = i === now ? easeBack(clamp((t - w.t + 0.04) / 0.16)) : 0;
-          const on = pop > 0.45; // the text changes colour only once its tag is behind it
+          const on = pop > 0.93; // the text changes colour only once its tag is fully behind it
           const hot = accent.test(w.text);
           return (
             <span key={i} style={{position: 'relative', padding: '0 15px', transform: `scale(${1 + pop * 0.07})`, zIndex: on ? 2 : 1}}>
