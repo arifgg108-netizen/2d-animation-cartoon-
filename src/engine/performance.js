@@ -1,5 +1,6 @@
 // Libraries of reusable acting: expressions, arm poses, mouth shapes.
 import ep01 from '../episodes/ep01/captions.json';
+import ep02 from '../episodes/ep02/captions.json';
 import voice from '../generated/voice.json';
 import {LINES, VIDEO} from '../story/demo.js';
 import {clamp, lerp, rng} from './math.js';
@@ -73,7 +74,7 @@ const shapeAt = (track, f) => {
 // Every spoken line of every film: {who, at, duration, mouth}. Character names are unique across films.
 const SPOKEN = [
   ...LINES.map((l) => ({who: l.who, at: l.at, ...voice[l.id]})),
-  ...ep01.lines.filter((l) => l.who).map((l) => ({who: l.who, at: l.start, duration: l.end - l.start, mouth: l.mouth})),
+  ...[...ep01.lines, ...ep02.lines].filter((l) => l.who).map((l) => ({who: l.who, at: l.start, duration: l.end - l.start, mouth: l.mouth})),
 ];
 
 /** Mouth of a character at absolute time t, or null when silent. */

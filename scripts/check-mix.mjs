@@ -7,7 +7,7 @@ import {readWav, ROOT} from './lib.mjs';
 import {align, letters, recognise} from './speech.mjs';
 
 const [id = 'ep01', given] = process.argv.slice(2);
-const tmp = path.join(ROOT, 'out/mix');
+const tmp = path.join(ROOT, 'out/mix', id);
 const wav = given ?? path.join(tmp, 'master.wav');
 if (!given) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(ROOT, 'public', id, 'master.flac'), '-ac', '1', wav]);
 const {lines} = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/episodes', id, 'captions.json')));

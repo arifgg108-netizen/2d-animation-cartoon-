@@ -29,6 +29,8 @@
     "captions": "node scripts/captions.mjs",
     "render:ep01": "remotion render Episode01 out/ep01.mp4 && node scripts/loudness.mjs out/ep01.mp4",
     "mix:ep01": "node src/episodes/ep01/master.mjs && node scripts/check-mix.mjs ep01",
-    "render:ep01:vertical": "remotion render Episode01Vertical out/ep01-vertical.mp4 --audio-bitrate=320k"
+    "render:ep01:vertical": "remotion render Episode01Vertical out/ep01-vertical.mp4 --audio-bitrate=320k",
+    "mix:ep02": "node src/episodes/ep02/master.mjs && node scripts/check-mix.mjs ep02",
+    "render:ep02": "remotion render Episode02 out/ep02.mp4 --audio-bitrate=320k"
   }
 }

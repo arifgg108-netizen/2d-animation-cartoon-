@@ -5,14 +5,14 @@ import {clamp, easeBack, easeInOut} from './math.js';
 const MAX = 30; // letters on screen at once
 
 /** Splits caption lines into short phrases that fit one bold line, preferring to break at punctuation. */
-export const phrases = (lines) => lines.flatMap((line) => {
+export const phrases = (lines, max = MAX) => lines.flatMap((line) => {
   const groups = [[]];
   let n = 0;
   const total = line.text.length;
-  const target = total / Math.ceil(total / MAX);
+  const target = total / Math.ceil(total / max);
   line.words.forEach(([text, t], i) => {
     const pause = i > 0 && /[,;।!?—]$/.test(line.words[i - 1][0]) && n > 9;
-    if (groups.at(-1).length && (n + text.length > MAX || n >= target || pause)) { groups.push([]); n = 0; }
+    if (groups.at(-1).length && (n + text.length > max || n >= target || pause)) { groups.push([]); n = 0; }
     groups.at(-1).push({text, t});
     n += text.length + 1;
   });
@@ -60,6 +60,21 @@ export const CinemaCaptions = ({items, t, y = 1485, size = 82, width = 920, colo
     <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', transform: 'translateY(-50%)'}}>
       <div style={{maxWidth: width, textAlign: 'center', textWrap: 'balance', fontFamily: 'Tiro Bangla', fontSize: size, lineHeight: 1.36, color, WebkitTextStroke: `${size * 0.024}px ${color}`, textShadow: '0 3px 4px rgba(0,0,0,.85), 0 4px 18px rgba(0,0,0,.75), 0 0 46px rgba(0,0,0,.55)', opacity}}>
         {p.words.map((w) => w.text).join(' ')}
+      </div>
+    </div>
+  );
+};
+
+/** One line in a dark teal box with a single yellow key word, low on the screen. */
+export const BoxCaptions = ({items, t, accent = /$^/, y = 1610, size = 53}) => {
+  const p = items.find((q) => t >= q.start - 0.04 && t < q.end);
+  if (!p) return null;
+  const opacity = easeInOut(clamp((t - p.start + 0.04) / 0.12));
+  const key = p.words.findIndex((w) => accent.test(w.text));
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', transform: 'translateY(-50%)'}}>
+      <div style={{padding: '19px 38px 17px', borderRadius: 20, background: '#12303e', boxShadow: '0 6px 18px rgba(0,0,0,.35)', whiteSpace: 'nowrap', fontFamily: 'Noto Sans Bengali', fontWeight: 500, fontSize: size, lineHeight: 1.36, color: '#f6f5f0', opacity}}>
+        {p.words.map((w, i) => <span key={i} style={{color: i === key ? '#f0b93a' : undefined}}>{w.text}{i < p.words.length - 1 ? ' ' : ''}</span>)}
       </div>
     </div>
   );

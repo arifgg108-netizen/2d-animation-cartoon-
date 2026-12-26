@@ -123,3 +123,14 @@ Its captions are `CinemaCaptions` (Tiro Bangla in cyan #00E5FF), and its sound i
 
 - Tiro Bangla (captions of the vertical version): SIL Open Font License 1.1.
 - MuseScore General soundfont (instruments in the vertical mix): MIT, with parts CC0 or public domain. The soundfont itself is not in this repository.
+
+## Episode 2 (vertical, 1080×1920)
+
+```bash
+npm run mix:ep02      # score, effects and voice → public/ep02/master.flac, then the clarity check
+npm run render:ep02   # → out/ep02.mp4
+```
+
+Shots are in `src/episodes/ep02/shots.jsx`, new sets and props in `sets.jsx`, and the edit list and the
+yellow caption words in `Episode02.jsx`. Captions use `BoxCaptions` (`y` moves the box, `size` the text).
+`scripts/studio.mjs` is the scoring and mixing desk both episodes share.

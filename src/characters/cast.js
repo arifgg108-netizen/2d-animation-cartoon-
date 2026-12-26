@@ -41,4 +41,30 @@ export const CAST = {
     outfit: 'saree', sleeve: 0.62, main: '#1f7a7d', mainDark: '#14565b', mainLight: '#3a9a99', trim: '#c9303a', trimDark: '#8f1c28', blouse: '#a3242f', blouseDark: '#74161f',
     legs: '#1f7a7d', legsDark: '#14565b', shoe: '#7a4a2c', shoeDark: '#53301b',
   },
+  // The influential man of the village, 38: wine blazer, white collar and trousers, heavy moustache-beard.
+  leader: {
+    name: 'প্রভাবশালী', sex: 'm', seed: 67, scale: 1.05, body: {...MAN, shoulder: 57}, ink: '#1f1820',
+    skin: '#b98259', skinDark: '#91613f', skinLight: '#d49f75', blush: '#b05a45',
+    hair: 'quiff', hairColor: '#17120f', hairMid: '#2b211d', hairLight: '#5a4a42',
+    iris: '#33200f', irisLight: '#6e4726', lip: '#8a5040', lipLight: '#a56552', lipWidth: 3,
+    outfit: 'blazer', sleeve: 1.93, beard: 0.95, main: '#57212f', mainDark: '#3a141f', mainLight: '#7a3545', trim: '#f2ead8', trimDark: '#cfc4a8',
+    legs: '#e2d9c5', legsDark: '#b9ae97', shoe: '#2a1a16', shoeDark: '#170d0b',
+  },
+  // Ibrahim's father, 61, and mother, 55.
+  father: {
+    name: 'বাবা', sex: 'm', old: true, seed: 71, scale: 0.98, body: {...MAN, shoulder: 47}, ink: '#1f1820',
+    skin: '#a8744f', skinDark: '#7f5436', skinLight: '#c48f66', blush: '#9c4f3f',
+    hair: 'short', hairColor: '#a9a5a2', hairMid: '#8f8b89', hairLight: '#d6d2ce', beard: 0.75,
+    iris: '#33200f', irisLight: '#6e4726', lip: '#80503f', lipLight: '#99644f', lipWidth: 2.6,
+    outfit: 'panjabi', sleeve: 1.9, main: '#e6dcc6', mainDark: '#bfb298', mainLight: '#f5eedd', trim: '#a5885a', trimDark: '#7d6640',
+    legs: '#d8cdb6', legsDark: '#aea288', shoe: '#5a3a26', shoeDark: '#38220f',
+  },
+  mother: {
+    name: 'মা', sex: 'f', old: true, seed: 83, scale: 0.92, body: WOMAN, ink: '#2a1820',
+    skin: '#bb8560', skinDark: '#946342', skinLight: '#d5a27b', blush: '#b0584c',
+    hair: 'bun', hairColor: '#8d8786', hairMid: '#a5a09e', hairLight: '#d0ccc9',
+    iris: '#4c2c1b', irisLight: '#8f5a35', lip: '#94514a', lipLight: '#ad6a61', lipWidth: 3.4,
+    outfit: 'saree', sleeve: 0.9, main: '#efe6d3', mainDark: '#c4b799', mainLight: '#fbf5e8', trim: '#8d2f3a', trimDark: '#651f29', blouse: '#8d2f3a', blouseDark: '#651f29',
+    legs: '#efe6d3', legsDark: '#c4b799', shoe: '#7a4a2c', shoeDark: '#53301b',
+  },
 };

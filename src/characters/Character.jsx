@@ -37,7 +37,7 @@ const Hand = ({arm, c, flip}) => {
   const {wrist, angle, hand} = arm;
   if (hand === 'pocket') return null;
   const f = HANDS[hand];
-  const d = `M-9 -2C-12 8 -13 18 -10 25C-4 30 6 30 10 24C13 16 11 6 9 -2Z${f.map((q) => finger(q, 4.1)).join('')}${finger(THUMB[hand], 4.4)}`;
+  const d = `M9 -2C11 6 13 16 10 24C6 30 -4 30 -10 25C-13 18 -12 8 -9 -2Z${f.map((q) => finger(q, 4.1)).join('')}${finger(THUMB[hand], 4.4)}`;
   const s = c.body.hand;
   return (
     <g transform={`translate(${pt(wrist)}) rotate(${-angle}) scale(${(flip ? -1 : 1) * s} ${s})`}>
@@ -225,7 +225,21 @@ const Saree = ({s, c, id}) => {
     </>
   );
 };
-const TOPS = {kurti: Kurti, blazer: Blazer, shirt: Shirt, saree: Saree};
+/** Knee-length panjabi. */
+const Panjabi = ({s, c, id}) => {
+  const H = c.body.torso;
+  const f = s.flap * 7;
+  const drag = s.drag * 26;
+  const d = `M-24 ${-H + 3}C-40 ${-H + 8} -60 ${-H + 12} -67 ${-H + 38}C-62 -120 -52 -60 -${56 + drag} ${176 + f}Q-20 ${190 + f} 2 ${184 + f}Q30 ${190 + f} ${58 - drag * 0.4} ${172 + f}C54 -40 62 -120 61 ${-H + 38}C58 ${-H + 13} 42 ${-H + 8} 29 ${-H + 3}Z`;
+  return (
+    <>
+      <clipPath id={id}><path d={d} /></clipPath><path d={d} fill={c.main} stroke={c.ink} strokeWidth={5} strokeLinejoin="round" />
+      <g clipPath={`url(#${id})`}><path d={`M-100 ${-H}H-32C-50 -140 -32 -20 -46 200H-110Z`} fill={c.mainDark} opacity={0.65} /><path d="M-20 10Q-26 100 -22 190M34 0Q40 100 36 190M8 40Q6 120 10 190" stroke={c.mainDark} strokeWidth={3.4} fill="none" /><path d={`M12 ${-H}H34V-92H12Z`} fill={c.mainLight} stroke={c.trim} strokeWidth={3} />{[-172, -146, -120].map((y) => <circle key={y} cx={23} cy={y} r={3.2} fill={c.trim} />)}</g>
+      <path d={`M-20 ${-H - 8}Q4 ${-H + 20} 34 ${-H - 8}L38 ${-H + 8}Q8 ${-H + 36} -24 ${-H + 8}Z`} fill={c.mainLight} stroke={c.ink} strokeWidth={3} strokeLinejoin="round" />
+    </>
+  );
+};
+const TOPS = {panjabi: Panjabi, kurti: Kurti, blazer: Blazer, shirt: Shirt, saree: Saree};
 
 const HEAD = {
   m: 'M-52 -96C-56 -146 -22 -172 8 -171C40 -170 60 -146 59 -106C59 -90 57 -74 56 -58C54 -36 43 -15 29 -4C21 3 7 3 -3 -2C-21 -10 -37 -26 -42 -46C-48 -62 -51 -78 -52 -96Z',
@@ -360,7 +374,8 @@ const Head = ({s, c, uid, scarf}) => {
         <path d={`M9 -54q-3 3 0 5`} stroke={c.skinDark} strokeWidth={2.6} fill="none" strokeLinecap="round" />
         <g transform={`translate(${f ? 15 : 16} -30)`}><Mouth {...m} uid={uid} c={c} /></g>
         <Tears s={s} x={-16} y={-68} /><Tears s={s} x={40} y={-68} />
-        {c.bindi && <circle cx={13} cy={-110} r={3} fill={c.lip} />}
+        {c.old && <path d="M-14 -126Q12 -133 40 -126M-8 -116Q14 -122 36 -116M-34 -78l-9 5M-34 -72l-8 9M-12 -52Q-20 -40 -16 -28" stroke={c.skinDark} strokeWidth={2.6} fill="none" strokeLinecap="round" />}
+      {c.bindi && <circle cx={13} cy={-110} r={3} fill={c.lip} />}
       </g>
       {c.hair === 'bun' && (
         <g>

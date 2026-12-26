@@ -102,17 +102,17 @@ export const House = ({t, mode = 'dusk', open = 0}) => {
 };
 
 /** One-room village interior. shade: x of the shadow passing the window (or null). */
-export const Room = ({t, shade = null, night = false}) => (
+export const Room = ({t, shade = null, night = false, day = false, table = <Tabletop />}) => (
   <>
     <Layer depth={0.9}>
       <Gradient id="r-wall" x2={1} y2={0.3} stops={[[0, '#4f7f7a'], [0.55, '#6d9a8c'], [1, '#456a6c']]} /><path d="M-900 -500H2900V850H-900Z" fill="url(#r-wall)" /><path d="M-900 640H2900V960H-900Z" fill="#355a5c" /><path d="M-900 634H2900V648H-900Z" fill="#d8b878" opacity={0.6} />
       {[[300, 300], [820, 180], [1500, 420], [1700, 160]].map(([x, y]) => <path key={x} d={`M${x} ${y}l14 22l-9 20l17 26`} stroke="#3f6a68" strokeWidth={4} fill="none" opacity={0.6} />)}
       <path d="M-900 -2600H2900V-300H-900Z" fill="#33231b" />{range(5).map((i) => <path key={i} d={`M-900 ${-330 - i * 74}H2900`} stroke="#47322a" strokeWidth={13} />)}<path d="M-900 -40H2900V-10H-900Z" fill="#4a3428" />{range(16).map((i) => <path key={i} d={`M${-800 + i * 230} -10l-60 -300h34l60 300z`} fill="#5f4433" />)}
       {/* Open door */}
-      <path d="M40 220H330V850H40Z" fill="#2a1b1d" /><Gradient id="r-out" stops={[[0, '#27305c'], [0.6, '#a3617a'], [1, '#d98a62']]} /><path d="M60 240H310V850H60Z" fill={night ? '#131c3c' : 'url(#r-out)'} /><path d="M60 240L150 268V866L60 850Z" fill="#7a4a31" stroke="#2a181a" strokeWidth={5} />
+      <path d="M40 220H330V850H40Z" fill="#2a1b1d" /><Gradient id="r-out" stops={[[0, '#27305c'], [0.6, '#a3617a'], [1, '#d98a62']]} /><path d="M60 240H310V850H60Z" fill={night ? '#131c3c' : day ? '#d8efe6' : 'url(#r-out)'} />{day && <path d="M60 640Q180 590 310 630V850H60Z" fill="#8fb567" />}<path d="M60 240L150 268V866L60 850Z" fill="#7a4a31" stroke="#2a181a" strokeWidth={5} />
       {/* Back window with bars */}
       <clipPath id="r-win"><path d="M1010 210H1330V560H1010Z" /></clipPath>
-      <g clipPath="url(#r-win)"><Gradient id="r-night" stops={[[0, '#30427f'], [1, '#8d93c4']]} /><path d="M1000 200H1340V570H1000Z" fill="url(#r-night)" /><circle cx={1270} cy={270} r={30} fill="#f1efe0" /><path d="M1000 480C1050 440 1100 470 1140 450C1200 420 1260 470 1340 440V570H1000Z" fill="#0e1a2b" />
+      <g clipPath="url(#r-win)"><Gradient id="r-night" stops={[[0, '#30427f'], [1, '#8d93c4']]} /><path d="M1000 200H1340V570H1000Z" fill="url(#r-night)" /><circle cx={1270} cy={270} r={30} fill="#f1efe0" /><path d="M1000 480C1050 440 1100 470 1140 450C1200 420 1260 470 1340 440V570H1000Z" fill="#0e1a2b" />{day && <><path d="M1000 200H1340V570H1000Z" fill="#bfe3ee" /><path d="M1000 480C1050 440 1100 470 1140 450C1200 420 1260 470 1340 440V570H1000Z" fill="#7fa95d" /></>}
         {shade !== null && <g transform={`translate(${shade} 0) scale(1.15 1)`} fill="#05070f"><path d="M-58 570C-64 460 -48 410 -14 396H26C60 412 72 460 66 570Z" /><path d="M-30 392C-46 330 -20 292 10 292C44 294 56 336 40 386C24 404 -12 406 -30 392Z" /><path d="M-6 380H26V410H-6Z" /></g>}</g>
       <path d="M1010 210H1330V560H1010ZM1074 210V560M1138 210V560M1202 210V560M1266 210V560" fill="none" stroke="#3b2720" strokeWidth={11} /><path d="M990 556H1350V578H990Z" fill="#5f4030" />
       <path d={`M960 190H1090C${1070 + wobble(t * 0.9, 2) * 14} 330 ${1040 + wobble(t * 0.8, 3) * 20} 480 ${1056 + wobble(t, 4) * 18} 610H970Z`} fill="#c27a4e" /><path d={`M1380 190H1270C${1290 + wobble(t * 0.9, 5) * 14} 330 ${1300 + wobble(t * 0.8, 6) * 20} 480 ${1296 + wobble(t, 7) * 18} 610H1374Z`} fill="#c27a4e" /><path d="M944 186H1396" stroke="#e0b566" strokeWidth={9} strokeLinecap="round" />
@@ -120,10 +120,10 @@ export const Room = ({t, shade = null, night = false}) => (
       <g transform="translate(560 250)"><circle r={54} fill="#f3ead6" stroke="#5f4030" strokeWidth={11} />{range(12).map((i) => <path key={i} transform={`rotate(${i * 30})`} d="M0 -44v8" stroke="#5f4030" strokeWidth={4} />)}<path transform={`rotate(${245 + t * 0.2})`} d="M0 6V-24" stroke="#2a1b1d" strokeWidth={6} strokeLinecap="round" /><path transform={`rotate(${60 + t * 0.5})`} d="M0 6V-36" stroke="#2a1b1d" strokeWidth={4} strokeLinecap="round" /><path transform={`rotate(${Math.floor(t) * 6})`} d="M0 10V-40" stroke="#c9303a" strokeWidth={2.4} /></g>
       <g transform="translate(790 210)"><path d="M-62 0H62V170H-62Z" fill="#f3ead6" /><path d="M-62 0H62V60H-62Z" fill="#3f7a63" /><path d="M-30 46l14 -26l12 14l16 -22l20 34z" fill="#cfe4c4" />{range(20).map((i) => <circle key={i} cx={-46 + (i % 5) * 23} cy={82 + Math.floor(i / 5) * 23} r={5} fill={i === 13 ? '#c9303a' : '#8a8274'} />)}</g>
       {/* Table */}
-      <Tabletop /><path d="M630 700H920V722H630Z" fill="#8a5a3a" stroke="#3a231b" strokeWidth={4} /><path d="M650 722V872M900 722V872" stroke="#6b432c" strokeWidth={17} /><path d="M650 790H900" stroke="#6b432c" strokeWidth={9} />
+      {table}<path d="M630 700H920V722H630Z" fill="#8a5a3a" stroke="#3a231b" strokeWidth={4} /><path d="M650 722V872M900 722V872" stroke="#6b432c" strokeWidth={17} /><path d="M650 790H900" stroke="#6b432c" strokeWidth={9} />
       {/* Bed */}
       <path d="M1500 560H1530V880H1500Z" fill="#5a3726" /><path d="M1520 690H2300V760H1520Z" fill="#e8dcc6" /><path d="M1520 740H2300V830H1520Z" fill="#a8434f" />{range(9).map((i) => <circle key={i} cx={1570 + i * 72} cy={785} r={13} fill="#f0c97c" />)}<path d="M1536 640c60 -20 130 -16 170 4v52h-170z" fill="#f6eee0" />
-      <Glow id="r-bulb" x={860} y={90} r={820} color="#ffcf85" opacity={night ? 0.12 : 0.55} /><path d="M860 -20V70" stroke="#2a1b1d" strokeWidth={4} /><circle cx={860} cy={88} r={19} fill={night ? '#8a8274' : '#fff3c9'} />
+      <Glow id="r-bulb" x={860} y={90} r={820} color="#ffcf85" opacity={night || day ? 0.12 : 0.55} />{day && <path d="M1030 578H1330L1120 850H700Z" fill="#fff3c4" opacity={0.2} />}<path d="M860 -20V70" stroke="#2a1b1d" strokeWidth={4} /><circle cx={860} cy={88} r={19} fill={night || day ? '#8a8274' : '#fff3c9'} />
     </Layer>
     <Layer depth={1}><Beyond bottom="#4b352c" /><Gradient id="r-floor" stops={[[0, '#8d6a50'], [1, '#4b352c']]} /><path d="M-900 850H2900V1700H-900Z" fill="url(#r-floor)" /><path d="M-900 850H2900V862H-900Z" fill="#3a2823" /><path d="M620 930H1300L1400 1040H540Z" fill="#a34d3f" opacity={0.8} /><path d="M646 940H1276L1356 1028H580Z" fill="none" stroke="#e8c27c" strokeWidth={4} opacity={0.8} />{range(8).map((i) => <path key={i} d={`M${-600 + i * 420} ${900 + (i % 3) * 60}h${120 + (i % 4) * 50}`} stroke="#5f4538" strokeWidth={3} opacity={0.6} />)}</Layer>
   </>

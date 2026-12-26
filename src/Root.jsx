@@ -3,6 +3,8 @@ import {Composition, Folder} from 'remotion';
 import {CharacterSheet} from './characters/CharacterSheet.jsx';
 import {EPISODE} from './episodes/ep01/episode.js';
 import {Episode01} from './episodes/ep01/Episode01.jsx';
+import {EPISODE as EP02} from './episodes/ep02/episode.js';
+import {Episode02} from './episodes/ep02/Episode02.jsx';
 import {Film} from './Film.jsx';
 import {VIDEO} from './story/demo.js';
 
@@ -13,6 +15,7 @@ export const Root = () => (
     <Composition id="Film" component={Film} defaultProps={{subtitles: true, sound: true}} width={width} height={height} fps={fps} durationInFrames={VIDEO.duration * fps} />
     <Composition id="Episode01" component={Episode01} defaultProps={{subtitles: true, sound: true}} width={width} height={height} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
     <Composition id="Episode01Vertical" component={Episode01} defaultProps={{subtitles: true, sound: true, portrait: true}} width={1080} height={1920} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
+    <Composition id="Episode02" component={Episode02} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP02.fps} durationInFrames={Math.round(EP02.duration * EP02.fps)} />
     <Folder name="Model-sheets">
       <Composition id="SheetNila" component={CharacterSheet} defaultProps={{who: 'nila'}} width={width} height={height} fps={fps} durationInFrames={150} />
       <Composition id="SheetAbir" component={CharacterSheet} defaultProps={{who: 'abir'}} width={width} height={height} fps={fps} durationInFrames={150} />

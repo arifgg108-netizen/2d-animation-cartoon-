@@ -10,7 +10,7 @@ const tmp = path.join(ROOT, 'node_modules/.cache/check.mjs');
 await esbuild.build({
   stdin: {
     contents: `export {solve} from './engine/rig.js'; export {CAST} from './characters/cast.js';
-      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx';`,
+      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx'; export {ACTS as ACTS2} from './episodes/ep02/shots.jsx';`,
     resolveDir: path.join(ROOT, 'src'),
   },
   bundle: true, format: 'esm', platform: 'node', outfile: tmp, jsx: 'automatic', external: ['react', 'react/jsx-runtime', 'remotion'], logLevel: 'error',
@@ -21,7 +21,7 @@ const {SCENES, VIDEO} = await import('../src/story/demo.js');
 
 let bad = 0;
 const jobs = SCENES.filter((q) => m[q.id]).flatMap((s) => ['nila', 'abir'].map((who) => [s.id, who, m[s.id][who], s.from, s.to]));
-for (const [name, who, act, from, to] of [...jobs, ...m.ACTS]) {
+for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2]) {
   {
     let prev = null;
     let slip = [0, 0];
