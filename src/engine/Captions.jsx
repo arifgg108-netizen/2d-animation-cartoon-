@@ -51,14 +51,14 @@ export const Captions = ({items, t, accent = /$^/, bottom = 64, size = 98}) => {
   );
 };
 
-/** Quiet cinematic captions: plain white Tiro Bangla, slightly emboldened, on a soft shadow. */
-export const CinemaCaptions = ({items, t, y = 1400, size = 82, width = 920}) => {
+/** Quiet cinematic captions: Tiro Bangla in one colour, slightly emboldened, on a soft dark shadow. */
+export const CinemaCaptions = ({items, t, y = 1485, size = 82, width = 920, color = '#00E5FF'}) => {
   const p = items.find((q) => t >= q.start - 0.04 && t < q.end);
   if (!p) return null;
   const opacity = easeInOut(clamp((t - p.start + 0.04) / 0.14));
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', transform: 'translateY(-50%)'}}>
-      <div style={{maxWidth: width, textAlign: 'center', textWrap: 'balance', fontFamily: 'Tiro Bangla', fontSize: size, lineHeight: 1.36, color: '#fff', WebkitTextStroke: `${size * 0.024}px #fff`, textShadow: '0 2px 5px rgba(0,0,0,.7), 0 4px 22px rgba(0,0,0,.65), 0 0 50px rgba(0,0,0,.45)', opacity}}>
+      <div style={{maxWidth: width, textAlign: 'center', textWrap: 'balance', fontFamily: 'Tiro Bangla', fontSize: size, lineHeight: 1.36, color, WebkitTextStroke: `${size * 0.024}px ${color}`, textShadow: '0 3px 4px rgba(0,0,0,.85), 0 4px 18px rgba(0,0,0,.75), 0 0 46px rgba(0,0,0,.55)', opacity}}>
         {p.words.map((w) => w.text).join(' ')}
       </div>
     </div>

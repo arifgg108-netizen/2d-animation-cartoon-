@@ -112,7 +112,7 @@ Caption look: `src/engine/Captions.jsx` (Baloo Da 2 ExtraBold). Red emphasis wor
 
 `npm run render:ep01:vertical` renders `Episode01Vertical` at 1080×1920. It uses the same acting, cameras, cuts and timing; `portrait.js` only says which part of the stage the tall frame shows. The scenery is drawn further up and down, so nothing is stretched or letterboxed.
 
-Its captions are `CinemaCaptions` (white Tiro Bangla), and its sound is `public/ep01/master.flac`, built by `npm run mix:ep01`: sampled piano, strings, cello, harp and flute, quiet effects, levelled voice, music that dips under speech, about −14.5 LUFS. The mix needs `ffmpeg`, `fluidsynth` and the MuseScore General soundfont (`apt install ffmpeg fluidsynth musescore-general-soundfont`); rendering does not.
+Its captions are `CinemaCaptions` (Tiro Bangla in cyan #00E5FF), and its sound is `public/ep01/master.flac`, built by `npm run mix:ep01`: sampled piano, strings, cello, harp and flute, quiet effects, levelled voice, music that dips under speech, about −14.5 LUFS. The mix needs `ffmpeg`, `fluidsynth` and the MuseScore General soundfont (`apt install ffmpeg fluidsynth musescore-general-soundfont`); rendering does not.
 
 ## Licences to check before publishing
 
