@@ -5,25 +5,16 @@ import {Glow, Gradient} from '../../backgrounds/parts.jsx';
 import {CAST} from '../../characters/cast.js';
 import {Character} from '../../characters/Character.jsx';
 import {Phone} from '../../characters/props.jsx';
-import {Camera, cameraAt, Frame, Layer, Stage} from '../../engine/Camera.jsx';
+import {Layer} from '../../engine/Camera.jsx';
 import {footContacts} from '../../engine/locomotion.js';
 import {clamp, easeBack, easeInOut, lerp, range, rng, smooth, wobble} from '../../engine/math.js';
 import {solve} from '../../engine/rig.js';
+import {Blurred, cuts, Flat2D, Tint, View} from '../../engine/vertical.jsx';
 import {Crate, Farm, House, Room, Suitcase} from '../ep01/sets.jsx';
 import {Badge, Bag, BigPhone, Car, City, Curtain, Flat, MoneyStream, Padlock, Paper, Proscenium, Scales, Village, Void} from './sets.jsx';
 
 const G = 985;
-const OUT = [1080, 1920];
 const {ibrahim, wife, leader, father, mother} = CAST;
-/** Tall frame that follows the camera; w = stage pixels across. */
-const View = ({t, w = 1080, shake = 1, rot = 0, children, ...keys}) => {
-  const cam = cameraAt(keys, t, shake);
-  return <Frame value={{out: OUT, w, x: cam.x}}><Camera cam={{...cam, rot: cam.rot + rot}}>{children}</Camera></Frame>;
-};
-/** Fixed drawing area: stage x 420..1500, centre 960. */
-const Flat2D = ({children, w = 1080, style}) => <Frame value={{out: OUT, w, x: 960, screen: true}}><Stage style={style}>{children}</Stage></Frame>;
-const Blurred = ({px = 11, dim = 0.55, children}) => <AbsoluteFill style={{filter: `blur(${px}px) brightness(${dim})`, transform: 'scale(1.06)'}}>{children}</AbsoluteFill>;
-const Tint = ({mode = 'multiply', bg}) => <AbsoluteFill style={{mixBlendMode: mode, background: bg}} />;
 const him = (act, t) => solve('ibrahim2', ibrahim, act, t, G);
 const her = (act, t) => solve('wife2', wife, act, t, G);
 const Him = (p) => <Character cast={ibrahim} groundY={G} {...p} />;
@@ -236,7 +227,6 @@ const angerHer = {
   far: [[0, 'relax'], [81.2, 'stop', 0.25], [82.8, 'accuse', 0.35], [84.5, 'explain', 0.3], [85.3, 'accuse', 0.3], [86.1, 'shrug', 0.3]], near: [[0, 'relax'], [81.2, 'heart', 0.25], [82.8, 'relax', 0.4], [86.1, 'shrug', 0.35]],
   look: [[0, [0.7, 0]], [81.2, [0.7, 0.5]], [82.8, [0.8, 0]]], tilt: [[0, 3], [81.2, -7, 0.2], [82.8, 5, 0.3], [84.5, -4, 0.3], [85.4, 5, 0.3], [86.2, -6, 0.3]], lean: [[0, 0], [81.2, -5, 0.2], [82.8, 6, 0.3], [86.1, 2, 0.4]],
 };
-const cuts = (list) => { const o = {x: [], y: [], zoom: []}; list.forEach(([a, b, p, q]) => ['x', 'y', 'zoom'].forEach((k, i) => o[k].push([a, p[i]], [b - 0.001, q[i]]))); return o; };
 const fightCam = cuts([[76.3, 80.1, [690, 500, 1.4], [700, 480, 1.65]], [80.1, 81.15, [880, 510, 1.08], [880, 510, 1.1]], [81.15, 82.75, [1170, 420, 1.8], [1170, 400, 2.05]], [82.75, 84.45, [880, 505, 1.1], [880, 500, 1.15]], [84.45, 86.05, [1130, 410, 1.8], [1125, 405, 1.95]], [86.05, 87.9, [1160, 400, 1.75], [1160, 395, 1.95]]]);
 export const Fight = ({t}) => {
   const n = DROPS.filter((d) => t > d + 0.14).length;

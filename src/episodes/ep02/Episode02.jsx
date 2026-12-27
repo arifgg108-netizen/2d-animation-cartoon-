@@ -1,9 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
-import {BoxCaptions, phrases} from '../../engine/Captions.jsx';
-import {useFonts} from '../../engine/fonts.js';
-import {smooth} from '../../engine/math.js';
-import {TRANSITIONS} from '../../engine/transitions.jsx';
+import {phrases} from '../../engine/Captions.jsx';
+import {VerticalFilm} from '../../engine/vertical.jsx';
 import captions from './captions.json';
 import {EPISODE} from './episode.js';
 import * as S from './shots.jsx';
@@ -19,30 +16,4 @@ const SHOTS = [
 const ITEMS = phrases(captions.lines, 32);
 const ACCENT = /ভুল|ফোনটা|টাকা|বিশ্বাসঘাতকতা|সামনে|ঘামের|পর্দা|চমকে|নাটক|ওষুধ|ক্লান্ত|ব্যাংক|লুকানো|ফ্ল্যাটের|অচেনা|প্রভাবশালী|যাতায়াত|মা-বাবাকেও|খবর|নির্মম|সম্মান|কষ্টের|স্ক্রিনশট|খেলা|রাগ|মরুভূমিতে|চাহিদা|অভিমান|শীতল|গ্রামকে|কাকে|লোকটা|প্রমাণ|মাটি|তিন/;
 
-export const Episode02 = ({subtitles = true, sound = true}) => {
-  useFonts();
-  const t = useCurrentFrame() / EPISODE.fps;
-  const live = SHOTS.map((s, i) => [s, i]).filter(([s]) => t >= s[1] && t < s[2]);
-  const visible = live.length > 1 && !live.at(-1)[0][3] ? live.slice(-1) : live;
-  return (
-    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      {visible.map(([[Shot, from, to, transition], i]) => {
-        let view = <AbsoluteFill style={{isolation: 'isolate', overflow: 'hidden'}}><Shot t={t} /></AbsoluteFill>;
-        const next = SHOTS[i + 1];
-        const prev = SHOTS[i - 1];
-        if (next?.[3] && t >= next[1]) {
-          const {Out} = TRANSITIONS[next[3]];
-          view = <Out k={(t - next[1]) / (to - next[1])}>{view}</Out>;
-        } else if (transition && t < prev[2]) {
-          const {In} = TRANSITIONS[transition];
-          view = <In k={(t - from) / (prev[2] - from)}>{view}</In>;
-        }
-        return <React.Fragment key={i}>{view}</React.Fragment>;
-      })}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 44%, transparent 62%, rgba(6,4,16,.5) 120%)'}} />
-      {subtitles && <BoxCaptions items={ITEMS} t={t} accent={ACCENT} />}
-      <AbsoluteFill style={{background: '#000', opacity: Math.max(1 - smooth(0, 0.3, t), smooth(EPISODE.duration - 0.4, EPISODE.duration - 0.03, t))}} />
-      {sound && <Audio src={staticFile('ep02/master.flac')} />}
-    </AbsoluteFill>
-  );
-};
+export const Episode02 = (props) => <VerticalFilm episode={EPISODE} shots={SHOTS} items={ITEMS} accent={ACCENT} {...props} />;

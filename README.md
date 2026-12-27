@@ -134,3 +134,8 @@ npm run render:ep02   # → out/ep02.mp4
 Shots are in `src/episodes/ep02/shots.jsx`, new sets and props in `sets.jsx`, and the edit list and the
 yellow caption words in `Episode02.jsx`. Captions use `BoxCaptions` (`y` moves the box, `size` the text).
 `scripts/studio.mjs` is the scoring and mixing desk both episodes share.
+
+## Episode 3 (vertical, 1080×1920)
+
+`npm run mix:ep03`, then `npm run render:ep03` → `out/ep03.mp4`. Same layout as episode 2, plus `cast.js` for the
+elders, villagers and lawyer. `src/engine/vertical.jsx` holds the framing helpers and film shell that both use.
