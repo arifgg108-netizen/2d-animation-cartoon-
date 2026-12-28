@@ -1,5 +1,6 @@
 import React from 'react';
 import {Mouth} from '../engine/Mouth.jsx';
+import {RealCharacter} from './Real.jsx';
 import {CLOTHES, FACES, FacialHair, Glasses, HAIR, NOSES} from './wardrobe.jsx';
 import {lerp, range, smooth, wobble} from '../engine/math.js';
 
@@ -25,14 +26,14 @@ const Merged = ({d, fill, ink, w = 5, children}) => (
 
 // Adult hands: a palm and four tapering, separately posed fingers plus thumb.
 // Finger = [base x, base y, knuckle x, knuckle y, tip x, tip y]
-const HANDS = {
+export const HANDS = {
   relax: [[-7, 24, -8, 36, -4, 46], [-2.5, 26, -2, 39, 2, 50], [2.5, 26, 4, 39, 7, 48], [7, 23, 9, 34, 11, 42]],
   open: [[-8, 23, -14, 35, -18, 45], [-3, 26, -5, 41, -7, 54], [3, 26, 4, 41, 5, 54], [8, 23, 12, 36, 15, 47]],
   point: [[8, 23, 9, 38, 9, 53], [2, 26, 4, 34, -1, 29], [-3, 26, -2, 33, -5, 28], [-7, 23, -7, 30, -8, 25]],
   fist: [[-7, 23, -7, 30, -2, 25], [-2.5, 25, -2, 32, 3, 26], [2.5, 25, 4, 32, 7, 25], [7, 22, 9, 29, 10, 22]],
 };
-const THUMB = {relax: [9, 9, 15, 20, 14, 31], open: [9, 9, 20, 17, 28, 25], point: [9, 9, 13, 19, 6, 25], fist: [9, 9, 14, 18, 7, 24]};
-const finger = ([a, b, c, d, e, f], r) => bone([a, b], [c, d], r, r * 0.94) + bone([c, d], [e, f], r * 0.94, r * 0.78);
+export const THUMB = {relax: [9, 9, 15, 20, 14, 31], open: [9, 9, 20, 17, 28, 25], point: [9, 9, 13, 19, 6, 25], fist: [9, 9, 14, 18, 7, 24]};
+export const finger = ([a, b, c, d, e, f], r) => bone([a, b], [c, d], r, r * 0.94) + bone([c, d], [e, f], r * 0.94, r * 0.78);
 
 const Hand = ({arm, c, flip}) => {
   const {wrist, angle, hand} = arm;
@@ -302,7 +303,7 @@ const Tears = ({s, x, y}) => {
   });
 };
 
-const headPlace = (s, c) => `translate(${s.head.p[0]} ${s.head.p[1] + s.head.dy}) rotate(${s.head.rot}) scale(${c.body.head})`;
+export const headPlace = (s, c) => `translate(${s.head.p[0]} ${s.head.p[1] + s.head.dy}) rotate(${s.head.rot}) scale(${c.body.head})`;
 
 /** Long wavy hair behind the shoulders; streams with speed and settles with a lag. */
 const BackHair = ({s, c, uid}) => {
@@ -425,7 +426,8 @@ const Head = ({s, c, uid, scarf}) => {
 };
 
 /** Draws a solved pose. `between` is painted between body and near arm (held props). */
-export const Character = ({cast: c, pose: s, groundY, uid, between, light = 0.3, scarf = false}) => {
+export const Character = (props) => (props.cast.real ? <RealCharacter {...props} /> : <Drawn {...props} />);
+const Drawn = ({cast: c, pose: s, groundY, uid, between, light = 0.3, scarf = false}) => {
   const place = `translate(${s.loco.x} ${groundY - s.jump}) scale(${s.scale * s.face} ${s.scale})`;
   const Top = TOPS[c.outfit];
   const Back = HAIR[c.hair]?.back;

@@ -145,3 +145,6 @@ elders, villagers and lawyer. `src/engine/vertical.jsx` holds the framing helper
 A separate project with its own cast (`cast.js`); nobody from the earlier episodes appears in it. Faces, hairstyles and
 clothes for it are in `src/characters/wardrobe.jsx`. Preview the cast in Remotion Studio under *Season-2-cast*.
 No scenes yet: they are written once the script, voiceover and SRT arrive.
+
+`src/characters/Real.jsx` is the realistic style: painted skin, hair drawn strand by strand, natural proportions. A cast
+with `real: true` (see `s2ep01/real.js`) is drawn with it from the same poses; earlier episodes keep their own look.
