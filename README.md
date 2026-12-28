@@ -144,7 +144,9 @@ elders, villagers and lawyer. `src/engine/vertical.jsx` holds the framing helper
 
 A separate project with its own cast (`cast.js`); nobody from the earlier episodes appears in it. Faces, hairstyles and
 clothes for it are in `src/characters/wardrobe.jsx`. Preview the cast in Remotion Studio under *Season-2-cast*.
-No scenes yet: they are written once the script, voiceover and SRT arrive.
+
+Part 1, "এগারো দিন পর": `npm run mix:s2ep01`, then `npm run render:s2ep01` → `out/s2ep01.mp4`. The cast of the film is in
+`people.js`, sets in `sets.jsx`, acting and camera in `shots.jsx`, the edit list in `Story.jsx`.
 
 `src/characters/Webtoon.jsx` is the style of the new story: clean line, cel shading, large expressive eyes, layered hair
 and a warm rim light. A cast with `style: 'webtoon'` (see `s2ep01/webtoon.js`) is drawn with it from the same poses;

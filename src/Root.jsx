@@ -7,6 +7,8 @@ import {EPISODE as EP02} from './episodes/ep02/episode.js';
 import {Episode02} from './episodes/ep02/Episode02.jsx';
 import {EPISODE as EP03} from './episodes/ep03/episode.js';
 import {Episode03} from './episodes/ep03/Episode03.jsx';
+import {Story2} from './episodes/s2ep01/Story.jsx';
+import {EPISODE as S2EP01} from './episodes/s2ep01/episode.js';
 import {CastSheet} from './episodes/s2ep01/CastSheet.jsx';
 import {WebtoonSheet} from './episodes/s2ep01/WebtoonSheet.jsx';
 import {Film} from './Film.jsx';
@@ -21,6 +23,7 @@ export const Root = () => (
     <Composition id="Episode01Vertical" component={Episode01} defaultProps={{subtitles: true, sound: true, portrait: true}} width={1080} height={1920} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
     <Composition id="Episode02" component={Episode02} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP02.fps} durationInFrames={Math.round(EP02.duration * EP02.fps)} />
     <Composition id="Episode03" component={Episode03} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP03.fps} durationInFrames={Math.round(EP03.duration * EP03.fps)} />
+    <Composition id="Story2Part1" component={Story2} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S2EP01.fps} durationInFrames={Math.round(S2EP01.duration * S2EP01.fps)} />
     <Folder name="Season-2-cast">
       <Composition id="ToonFull" component={WebtoonSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="ToonMotion" component={WebtoonSheet} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={306} />

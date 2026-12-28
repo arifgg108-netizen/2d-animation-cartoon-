@@ -45,7 +45,7 @@ const Arm = ({arm, c, uid, far}) => {
     <g>
       <Hand arm={arm} c={c} far={far} />
       <Limb j={j} w={skin} from={Math.max(0.1, c.sleeve - 0.25)} to={2} id={`${id}s`} fill={far ? c.skinDark : c.skin} shade={far ? c.skinDeep : c.skinDark} line={c.line} />
-      {f && [1.8, 1.85, 1.9].map((u) => <path key={u} d={`M${P(across(j, skin, u, -1.25))}L${P(across(j, skin, u, 1.25))}`} stroke={c.gold} strokeWidth={2.2} strokeLinecap="round" />)}
+      {f && !c.plain && [1.8, 1.85, 1.9].map((u) => <path key={u} d={`M${P(across(j, skin, u, -1.25))}L${P(across(j, skin, u, 1.25))}`} stroke={c.gold} strokeWidth={2.2} strokeLinecap="round" />)}
       {!f && !far && <g><path d={`M${P(across(j, skin, 1.86, -1.12))}L${P(across(j, skin, 1.86, 1.12))}`} stroke="#22252e" strokeWidth={7} /><circle cx={across(j, skin, 1.86, -0.5)[0]} cy={across(j, skin, 1.86, -0.5)[1]} r={6} fill="#e9edf2" stroke={c.gold} strokeWidth={2} /></g>}
       <Limb j={j} w={W} from={0} to={c.sleeve} id={`${id}c`} cap fill={far ? sh : cl} shade={far ? c.clothDeep : sh} line={c.ink} folds={[[0.3, 0.18, -1], [0.62, 0.15], [0.82, 0.12], [0.98, 0.1]]} />
       {cuff(c.sleeve - 0.01, c.ink, f ? 2 : 13)}{cuff(c.sleeve - 0.01, f ? c.gold : far ? sh : c.mainLight, f ? 4 : 9)}
@@ -62,7 +62,7 @@ const Leg = ({leg, c, uid, far}) => {
         {f ? <g><path d="M-9 -30L-10 8C-4 16 12 26 32 28C38 28 40 24 33 20C20 13 12 0 9 -30Z" fill={far ? c.skinDark : c.skin} stroke={c.line} strokeWidth={2} /><path d="M-13 4C-14 14 -13 22 -13 33H-9C-8 24 -5 19 2 22C12 28 22 33 38 33C46 33 44 25 31 20C28 26 8 24 -13 4Z" fill={shoe} stroke={c.ink} strokeWidth={2} strokeLinejoin="round" /></g>
           : <g><path d="M-16 -12C-19 6 -21 18 -20 27H52C55 17 42 11 29 6C20 2 15 -4 13 -13Z" fill={shoe} stroke={c.ink} strokeWidth={2.2} strokeLinejoin="round" /><path d="M-20 23H53" stroke={c.ink} strokeWidth={6} /><path d="M20 6Q34 9 44 16" stroke="#fff" strokeWidth={2.4} opacity={0.45} fill="none" strokeLinecap="round" /></g>}
       </g>
-      {!f && <Limb j={j} w={W} from={0} to={1.96} id={`${uid}-l${far ? 'f' : 'n'}`} cap fill={far ? c.legsDark : c.legs} shade={far ? c.legsDeep : c.legsDark} line={c.ink} folds={[[0.96, 0.08], [1.06, 0.08], [1.82, 0.06], [1.88, 0.05, -1]]} />}
+      {(!f || c.legs) && <Limb j={j} w={f ? [[0, 27], [0.4, 24], [1, 16], [1.3, 15.5], [2, 11]] : W} from={0} to={1.96} id={`${uid}-l${far ? 'f' : 'n'}`} cap fill={far ? c.legsDark : c.legs} shade={far ? c.legsDeep : c.legsDark} line={c.ink} folds={[[0.96, 0.08], [1.06, 0.08], [1.82, 0.06], [1.88, 0.05, -1]]} />}
       {!f && !far && <path d={`M${P(across(j, W, 0.12, -0.35))}L${P(across(j, W, 0.95, -0.2))}L${P(across(j, W, 1.9, -0.2))}`} stroke={c.legsLight} strokeWidth={2} fill="none" opacity={0.6} />}
     </g>
   );
@@ -100,7 +100,7 @@ const Saree = ({s, c, uid}) => {
     <g>
       <Cel d={`M-46 ${-H + 16}C-62 -126 ${-58 + b * 0.3} -30 ${bx - 10 + w} 176L${bx + 44 + w} 184C${-36 + b * 0.3} 40 -26 -110 -18 ${-H + 10}Z`} id={`${uid}-an`} fill={c.sheer} line={c.ink}><path d={`M-40 ${-H}C-40 -60 ${-30 + b * 0.3} 40 ${bx + 24 + w} 190H${bx + 60}V-100Z`} fill={c.mainDark} /><path d={`M${bx - 20 + w} 160L${bx + 54 + w} 168`} stroke={c.gold} strokeWidth={13} /><Line c={c.ink} d={`M-46 -120C-50 -20 ${-50 + b * 0.3} 60 ${bx + 6 + w} 150`} /></Cel>
       <Cel d={top} id={`${uid}-blouse`} fill={c.blouse} line={c.ink}><path d={`M-60 ${-H}H-34C-36 -130 -22 -110 -20 -76H-60Z`} fill={c.blouseDark} /><path d={`M-20 ${-H - 5}C-12 ${-H + 26} 0 ${-H + 42} 11 ${-H + 44}C21 ${-H + 38} 27 ${-H + 20} 27 ${-H - 5}Z`} fill={c.skin} /><path d={`M-19 ${-H}C-12 ${-H + 26} 0 ${-H + 42} 11 ${-H + 44}C21 ${-H + 38} 27 ${-H + 20} 26 ${-H}`} fill="none" stroke={c.gold} strokeWidth={3.4} /><path d={`M-18 ${-H - 5}C-12 ${-H + 18} -2 ${-H + 30} 6 ${-H + 34}Q-2 ${-H + 12} 27 ${-H + 5}V${-H - 5}Z`} fill={c.skinDark} /></Cel>
-      <path d={`M-10 ${-H + 4}Q2 ${-H + 32} 10 ${-H + 32}Q18 ${-H + 28} 22 ${-H + 4}`} stroke={c.gold} strokeWidth={1.8} fill="none" /><path d={`M10 ${-H + 32}l-3 6l3 6l3 -6z`} fill={c.lip} stroke={c.gold} strokeWidth={1.2} />
+      {!c.plain && <g><path d={`M-10 ${-H + 4}Q2 ${-H + 32} 10 ${-H + 32}Q18 ${-H + 28} 22 ${-H + 4}`} stroke={c.gold} strokeWidth={1.8} fill="none" /><path d={`M10 ${-H + 32}l-3 6l3 6l3 -6z`} fill={c.lip} stroke={c.gold} strokeWidth={1.2} /></g>}
       <Cel d={skirt} id={`${uid}-sk`} fill={c.main} line={c.ink}>
         <path d={`M-60 -90H-20C-30 -20 ${l + 34} 200 ${l + 28} ${y + 30}H${l - 30}Z`} fill={c.mainDark} />{range(5).map((i) => <path key={i} d={`M${6 + i * 5} -70Q${8 + i * 7} 140 ${lerp(l, r, 0.5 + i * 0.1)} ${y + 20}L${lerp(l, r, 0.545 + i * 0.1)} ${y + 20}Q${12 + i * 7} 140 ${8 + i * 5} -70Z`} fill={c.mainDark} />)}
         <path d={`M-8 -40C-14 80 ${lerp(l, r, 0.34)} 220 ${lerp(l, r, 0.34)} ${y}`} stroke={c.mainLight} strokeWidth={7} fill="none" opacity={0.55} strokeLinecap="round" /><path d={`M${l - 6} ${y - 6}Q${lerp(l, r, 0.3)} ${y + 6 + w} ${lerp(l, r, 0.55)} ${y - 3}T${r + 6} ${y - 10}`} stroke={c.gold} strokeWidth={15} fill="none" /><path d={`M${l - 6} ${y - 24}Q${lerp(l, r, 0.3)} ${y - 12 + w} ${lerp(l, r, 0.55)} ${y - 21}T${r + 6} ${y - 28}`} stroke={c.gold} strokeWidth={2} fill="none" />
@@ -109,7 +109,24 @@ const Saree = ({s, c, uid}) => {
     </g>
   );
 };
-const TOPS = {shirt: Shirt, saree: Saree};
+/** Printed kameez with a dupatta thrown over both shoulders. */
+const Kameez = ({s, c, uid}) => {
+  const H = c.body.torso; const kn = [s.legNear.knee[0] - s.hip[0], s.legFar.knee[0] - s.hip[0]]; const b = -s.drag * 40 + s.flap * 6; const w = wobble(s.t * 1.3, 5) * 4;
+  const l = Math.min(...kn, -8) - 34 + Math.min(0, b); const r = Math.max(...kn, 8) + 32; const y = 172 + s.flap * 5;
+  const d = `M-14 ${-H}C-28 ${-H + 7} -43 ${-H + 9} -49 ${-H + 25}C-49 -128 -38 -104 -31 -80C-32 -54 -46 -30 -45 4C-46 60 ${l + 6} 110 ${l} ${y}Q${(l + r) / 2} ${y + 14 + w} ${r} ${y - 4}C${r - 6} 110 44 60 42 4C42 -30 30 -56 28 -80C38 -102 48 -122 46 -138C47 -154 46 -164 43 ${-H + 24}C39 ${-H + 9} 29 ${-H + 6} 20 ${-H}Z`;
+  return (
+    <g>
+      <Cel d={d} id={`${uid}-km`} fill={c.main} line={c.ink}>
+        <path d={`M-70 ${-H}H-30C-36 -120 -16 -90 -20 -60C-34 0 ${l + 30} 110 ${l + 26} ${y + 20}H${l - 30}Z`} fill={c.mainDark} />{[0.36, 0.56, 0.76].map((k) => <path key={k} d={`M${lerp(-28, 28, k)} -58Q${lerp(-38, 40, k)} 50 ${lerp(l, r, k)} ${y + 12}`} stroke={c.mainDark} strokeWidth={5} fill="none" />)}
+        {range(22).map((i) => <circle key={i} cx={-34 + ((i * 29) % 74)} cy={-150 + i * 14.5} r={3} fill={c.gold} opacity={0.85} />)}<path d={`M${l - 6} ${y - 6}Q${(l + r) / 2} ${y + 8 + w} ${r + 6} ${y - 10}`} stroke={c.gold} strokeWidth={12} fill="none" />
+        <path d={`M-20 ${-H - 5}C-12 ${-H + 20} 0 ${-H + 32} 10 ${-H + 33}C20 ${-H + 28} 27 ${-H + 14} 27 ${-H - 5}Z`} fill={c.skinDark} />
+      </Cel>
+      <Cel d={`M-47 ${-H + 22}C-60 -120 ${-60 + b * 0.4} -20 ${-68 + b + w} 96L${-32 + b + w} 102C${-36 + b * 0.4} -10 -26 -110 -22 ${-H + 14}Z`} id={`${uid}-du`} fill={c.scarfDark} line={c.ink} />
+      <Cel d={`M-49 ${-H + 24}C-44 ${-H + 7} -28 ${-H + 3} -17 ${-H + 7}C-8 ${-H + 44} 18 ${-H + 44} 23 ${-H + 7}C34 ${-H + 4} 42 ${-H + 10} 46 ${-H + 24}C38 -118 14 -104 -4 -106C-26 -108 -44 -130 -49 ${-H + 24}Z`} id={`${uid}-dv`} fill={c.scarf} line={c.ink}><Line c={c.ink} d={`M-38 ${-H + 26}C-26 -128 6 -118 38 ${-H + 34}M-28 ${-H + 18}C-16 -140 12 -132 30 ${-H + 20}`} /></Cel>
+    </g>
+  );
+};
+const TOPS = {shirt: Shirt, saree: Saree, kameez: Kameez};
 
 // ── Hair: tapered locks, each one filled, lined and lit ──────────────────────
 /** lock = [x0,y0, x1,y1, x2,y2, x3,y3, width, tone 0..2] */
@@ -129,6 +146,15 @@ const Lock = ({l, c, sway = 0, shine}) => {
 };
 const Locks = ({list, c, sway, shine}) => list.map((l, i) => <Lock key={i} l={l} c={c} sway={sway * (0.85 + (i % 3) * 0.15)} shine={l[10] === 0 ? null : shine} />);
 const HAIR = {
+  braid: {
+    front: ({c, sw}) => (<g>
+      <path d="M-48 -56C-72 -84 -72 -150 -38 -184C-4 -208 58 -204 70 -150C76 -120 70 -92 62 -72C60 -104 48 -136 18 -154C-10 -146 -36 -126 -43 -96C-46 -82 -46 -70 -48 -56Z" fill={c.hairColor} stroke={c.hairLine} strokeWidth={2} />
+      <Locks c={c} sway={sw * 0.2} shine={[0.2, 0.42]} list={[[14, -190, -50, -200, -80, -130, -54, -58, 15, 1], [16, -178, -28, -178, -60, -130, -48, -72, 11, 2], [18, -190, 66, -192, 80, -130, 62, -70, 12, 1], [18, -172, 46, -160, 60, -120, 57, -84, 8, 2]]} />
+      {range(9).map((i) => { const u = i / 8; const x = -58 + sw * u * u * 1.2 + Math.sin(u * 2) * 6; const y = -52 + u * 205; const q = 16 - u * 6; return <g key={i} transform={`translate(${n1(x)} ${n1(y)})`}><path d={`M0 -15C${q} -18 ${q + 4} 3 0 17C${-q - 4} 3 ${-q} -18 0 -15Z`} fill={i % 2 ? c.hairMid : c.hairColor} stroke={c.hairLine} strokeWidth={1.8} /><path d={`M${-q * 0.6} -7Q-1 2 0 13`} stroke={c.hairLight} strokeWidth={2} fill="none" opacity={0.6} /></g>; })}
+      <g transform={`translate(${n1(-53 + sw * 1.3)} 164)`}><path d="M-7 -6H7L5 4H-5Z" fill={c.lip} stroke={c.hairLine} strokeWidth={1.4} /><path d="M-5 4C-11 18 -5 28 0 34C6 26 10 16 5 4Z" fill={c.hairColor} stroke={c.hairLine} strokeWidth={1.8} /></g>
+      <path d={`M-44 -84Q-50 -58 ${n1(-40 + sw * 0.15)} -34M58 -84Q64 -60 ${n1(56 + sw * 0.15)} -40`} stroke={c.hairColor} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+    </g>),
+  },
   waves: {
     back: ({c, sw}) => (<g>
       <path d={`M-54 -130C-74 -90 -66 -30 -72 30C-60 84 50 80 66 30C64 -30 72 -90 60 -130Z`} fill={c.hairDeep} />
@@ -205,7 +231,7 @@ const Head = ({s, c, uid, sw}) => {
   const by = (f ? -111 : -107) - e.brow * 0.85 + s.blink;
   return (
     <g transform={headPlace(s, c)}>
-      <g transform={`translate(${-44 - fx * 0.5} ${-74 + fy * 0.4})`}><path d="M6 -16C0 -24 -13 -20 -12 -7C-11 5 -6 9 -4 15C-2 20 5 20 7 13Z" fill={c.skin} stroke={c.line} strokeWidth={2} /><path d="M2 -12C-7 -16 -10 -4 -3 4" stroke={c.line} strokeWidth={1.5} fill="none" opacity={0.7} strokeLinecap="round" />{f && <g transform={`rotate(${n1(-head.rot + sw * 0.4)} -3 17)`}><circle cx={-3} cy={19} r={2.6} fill={c.gold} /><path d="M-3 22L-9 36Q-3 42 3 36Z" fill={c.gold} stroke={c.ink} strokeWidth={1} /><circle cx={-3} cy={43} r={2.4} fill={c.lip} /></g>}</g>
+      <g transform={`translate(${-44 - fx * 0.5} ${-74 + fy * 0.4})`}><path d="M6 -16C0 -24 -13 -20 -12 -7C-11 5 -6 9 -4 15C-2 20 5 20 7 13Z" fill={c.skin} stroke={c.line} strokeWidth={2} /><path d="M2 -12C-7 -16 -10 -4 -3 4" stroke={c.line} strokeWidth={1.5} fill="none" opacity={0.7} strokeLinecap="round" />{f && !c.plain && <g transform={`rotate(${n1(-head.rot + sw * 0.4)} -3 17)`}><circle cx={-3} cy={19} r={2.6} fill={c.gold} /><path d="M-3 22L-9 36Q-3 42 3 36Z" fill={c.gold} stroke={c.ink} strokeWidth={1} /><circle cx={-3} cy={43} r={2.4} fill={c.lip} /></g>}</g>
       <g transform={`translate(0 ${n1(jaw * 0.35)})`}>
         <clipPath id={id}><path d={SHAPE[c.sex]} /></clipPath><path d={SHAPE[c.sex]} fill={c.skin} />
         <g clipPath={`url(#${id})`}>

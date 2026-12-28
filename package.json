@@ -33,6 +33,8 @@
     "mix:ep02": "node src/episodes/ep02/master.mjs && node scripts/check-mix.mjs ep02",
     "render:ep02": "remotion render Episode02 out/ep02.mp4 --audio-bitrate=320k",
     "mix:ep03": "node src/episodes/ep03/master.mjs && node scripts/check-mix.mjs ep03",
-    "render:ep03": "remotion render Episode03 out/ep03.mp4 --audio-bitrate=320k"
+    "render:ep03": "remotion render Episode03 out/ep03.mp4 --audio-bitrate=320k",
+    "mix:s2ep01": "node src/episodes/s2ep01/master.mjs && node scripts/check-mix.mjs s2ep01",
+    "render:s2ep01": "remotion render Story2Part1 out/s2ep01.mp4 --audio-bitrate=320k"
   }
 }
