@@ -146,5 +146,6 @@ A separate project with its own cast (`cast.js`); nobody from the earlier episod
 clothes for it are in `src/characters/wardrobe.jsx`. Preview the cast in Remotion Studio under *Season-2-cast*.
 No scenes yet: they are written once the script, voiceover and SRT arrive.
 
-`src/characters/Real.jsx` is the realistic style: painted skin, hair drawn strand by strand, natural proportions. A cast
-with `real: true` (see `s2ep01/real.js`) is drawn with it from the same poses; earlier episodes keep their own look.
+`src/characters/Webtoon.jsx` is the style of the new story: clean line, cel shading, large expressive eyes, layered hair
+and a warm rim light. A cast with `style: 'webtoon'` (see `s2ep01/webtoon.js`) is drawn with it from the same poses;
+earlier episodes keep their own look.

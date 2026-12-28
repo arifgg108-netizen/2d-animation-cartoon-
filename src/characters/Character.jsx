@@ -1,6 +1,6 @@
 import React from 'react';
 import {Mouth} from '../engine/Mouth.jsx';
-import {RealCharacter} from './Real.jsx';
+import {WebtoonCharacter} from './Webtoon.jsx';
 import {CLOTHES, FACES, FacialHair, Glasses, HAIR, NOSES} from './wardrobe.jsx';
 import {lerp, range, smooth, wobble} from '../engine/math.js';
 
@@ -426,7 +426,7 @@ const Head = ({s, c, uid, scarf}) => {
 };
 
 /** Draws a solved pose. `between` is painted between body and near arm (held props). */
-export const Character = (props) => (props.cast.real ? <RealCharacter {...props} /> : <Drawn {...props} />);
+export const Character = (props) => (props.cast.style === 'webtoon' ? <WebtoonCharacter {...props} /> : <Drawn {...props} />);
 const Drawn = ({cast: c, pose: s, groundY, uid, between, light = 0.3, scarf = false}) => {
   const place = `translate(${s.loco.x} ${groundY - s.jump}) scale(${s.scale * s.face} ${s.scale})`;
   const Top = TOPS[c.outfit];

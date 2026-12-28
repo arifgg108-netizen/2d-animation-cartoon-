@@ -8,7 +8,7 @@ import {Episode02} from './episodes/ep02/Episode02.jsx';
 import {EPISODE as EP03} from './episodes/ep03/episode.js';
 import {Episode03} from './episodes/ep03/Episode03.jsx';
 import {CastSheet} from './episodes/s2ep01/CastSheet.jsx';
-import {RealSheet} from './episodes/s2ep01/RealSheet.jsx';
+import {WebtoonSheet} from './episodes/s2ep01/WebtoonSheet.jsx';
 import {Film} from './Film.jsx';
 import {VIDEO} from './story/demo.js';
 
@@ -22,10 +22,10 @@ export const Root = () => (
     <Composition id="Episode02" component={Episode02} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP02.fps} durationInFrames={Math.round(EP02.duration * EP02.fps)} />
     <Composition id="Episode03" component={Episode03} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP03.fps} durationInFrames={Math.round(EP03.duration * EP03.fps)} />
     <Folder name="Season-2-cast">
-      <Composition id="RealFull" component={RealSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
-      <Composition id="RealMotion" component={RealSheet} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={306} />
-      <Composition id="RealPortrait" component={RealSheet} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
-      <Composition id="RealFaces" component={RealSheet} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="ToonFull" component={WebtoonSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="ToonMotion" component={WebtoonSheet} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={306} />
+      <Composition id="ToonPortrait" component={WebtoonSheet} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="ToonFaces" component={WebtoonSheet} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S2Cast" component={CastSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S2Faces" component={CastSheet} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S2Moves" component={CastSheet} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
