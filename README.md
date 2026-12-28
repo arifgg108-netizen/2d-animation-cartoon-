@@ -139,3 +139,9 @@ yellow caption words in `Episode02.jsx`. Captions use `BoxCaptions` (`y` moves t
 
 `npm run mix:ep03`, then `npm run render:ep03` → `out/ep03.mp4`. Same layout as episode 2, plus `cast.js` for the
 elders, villagers and lawyer. `src/engine/vertical.jsx` holds the framing helpers and film shell that both use.
+
+## New story (`src/episodes/s2ep01`)
+
+A separate project with its own cast (`cast.js`); nobody from the earlier episodes appears in it. Faces, hairstyles and
+clothes for it are in `src/characters/wardrobe.jsx`. Preview the cast in Remotion Studio under *Season-2-cast*.
+No scenes yet: they are written once the script, voiceover and SRT arrive.

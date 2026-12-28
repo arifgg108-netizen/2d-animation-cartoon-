@@ -7,6 +7,7 @@ import {EPISODE as EP02} from './episodes/ep02/episode.js';
 import {Episode02} from './episodes/ep02/Episode02.jsx';
 import {EPISODE as EP03} from './episodes/ep03/episode.js';
 import {Episode03} from './episodes/ep03/Episode03.jsx';
+import {CastSheet} from './episodes/s2ep01/CastSheet.jsx';
 import {Film} from './Film.jsx';
 import {VIDEO} from './story/demo.js';
 
@@ -19,6 +20,11 @@ export const Root = () => (
     <Composition id="Episode01Vertical" component={Episode01} defaultProps={{subtitles: true, sound: true, portrait: true}} width={1080} height={1920} fps={EPISODE.fps} durationInFrames={Math.round(EPISODE.duration * EPISODE.fps)} />
     <Composition id="Episode02" component={Episode02} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP02.fps} durationInFrames={Math.round(EP02.duration * EP02.fps)} />
     <Composition id="Episode03" component={Episode03} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={EP03.fps} durationInFrames={Math.round(EP03.duration * EP03.fps)} />
+    <Folder name="Season-2-cast">
+      <Composition id="S2Cast" component={CastSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S2Faces" component={CastSheet} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S2Moves" component={CastSheet} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
+    </Folder>
     <Folder name="Model-sheets">
       <Composition id="SheetNila" component={CharacterSheet} defaultProps={{who: 'nila'}} width={width} height={height} fps={fps} durationInFrames={150} />
       <Composition id="SheetAbir" component={CharacterSheet} defaultProps={{who: 'abir'}} width={width} height={height} fps={fps} durationInFrames={150} />

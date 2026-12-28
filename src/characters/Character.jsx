@@ -1,5 +1,6 @@
 import React from 'react';
 import {Mouth} from '../engine/Mouth.jsx';
+import {CLOTHES, FACES, FacialHair, Glasses, HAIR, NOSES} from './wardrobe.jsx';
 import {lerp, range, smooth, wobble} from '../engine/math.js';
 
 const pt = (p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
@@ -239,14 +240,14 @@ const Panjabi = ({s, c, id}) => {
     </>
   );
 };
-const TOPS = {panjabi: Panjabi, kurti: Kurti, blazer: Blazer, shirt: Shirt, saree: Saree};
+const TOPS = {...CLOTHES, panjabi: Panjabi, kurti: Kurti, blazer: Blazer, shirt: Shirt, saree: Saree};
 
 const HEAD = {
   m: 'M-52 -96C-56 -146 -22 -172 8 -171C40 -170 60 -146 59 -106C59 -90 57 -74 56 -58C54 -36 43 -15 29 -4C21 3 7 3 -3 -2C-21 -10 -37 -26 -42 -46C-48 -62 -51 -78 -52 -96Z',
   f: 'M-48 -96C-52 -146 -22 -170 8 -169C38 -168 56 -144 55 -106C55 -86 53 -68 48 -52C42 -31 30 -12 21 -4C14 2 6 2 -1 -3C-17 -13 -34 -31 -40 -50C-45 -64 -47 -80 -48 -96Z',
 };
 
-const Eye = ({c, x, y, sx, s, uid, side}) => {
+const Eye = ({c, x, y, sx, sy = 1, s, uid, side}) => {
   const {e, gaze} = s;
   const f = c.sex === 'f';
   const o = Math.max(0, e.eye * (1 - s.blink));
@@ -263,7 +264,7 @@ const Eye = ({c, x, y, sx, s, uid, side}) => {
   const gy = gaze[1] * 4.5 - 0.5;
   const R = f ? 8.6 : 7.6;
   return (
-    <g transform={`translate(${x} ${y}) scale(${sx} 1)`}>
+    <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`}>
       {o > 0.07 && (
         <>
           <clipPath id={id}><path d={d} /></clipPath>
@@ -328,6 +329,10 @@ const BackHair = ({s, c, uid}) => {
 const Head = ({s, c, uid, scarf}) => {
   const {head, e} = s;
   const f = c.sex === 'f';
+  const look = c.look ?? {}; // face shape, eyes, brows, nose and mouth of newer casts
+  const outline = FACES[look.face] ?? HEAD[c.sex];
+  const {eye = 1, eyeY = 0, brow: browSize = 1, browY = 0, arch = 1, mouth: mouthSize = 1} = look;
+  const FrontHair = HAIR[c.hair]?.front;
   const id = `${uid}-h`;
   const fx = 2 + head.turn * 9;
   const fy = head.pitch * 5;
@@ -341,18 +346,19 @@ const Head = ({s, c, uid, scarf}) => {
   };
   return (
     <g transform={headPlace(s, c)}>
-      <clipPath id={id}><path d={HEAD[c.sex]} /></clipPath>
+      <clipPath id={id}><path d={outline} /></clipPath>
       <g transform={`translate(${-46 - head.turn * 4} ${-72 + fy * 0.4})`}>
         <path d="M6 -18C-10 -24 -15 -8 -11 4C-9 14 -4 20 5 18Z" fill={c.skin} stroke={c.ink} strokeWidth={5} /><path d="M1 -9Q-9 -9 -4 3L-1 9" fill="none" stroke={c.skinDark} strokeWidth={3} strokeLinecap="round" />
         {f && <g transform={`rotate(${-head.rot - s.drag * 12 + wobble(s.t * 3, 2) * 5} -2 18)`}><circle cx={-2} cy={20} r={3.4} fill={c.trim} /><path d="M-2 24L-8 40H4Z" fill={c.trim} stroke={c.ink} strokeWidth={1.8} strokeLinejoin="round" /><circle cx={-2} cy={43} r={2.6} fill={c.lip} /></g>}
       </g>
-      <path d={HEAD[c.sex]} fill={c.skin} stroke={c.ink} strokeWidth={6} transform={`translate(0 ${jaw * 0.3})`} />
+      <path d={outline} fill={c.skin} stroke={c.ink} strokeWidth={6} transform={`translate(0 ${jaw * 0.3})`} />
       <g clipPath={`url(#${id})`} transform={`translate(0 ${jaw * 0.3})`}>
         <path d="M-60 -130C-40 -96 -38 -58 -22 -34C-10 -14 6 -4 26 -2V10H-60Z" fill={c.skinDark} opacity={0.5} />
         <path d="M-60 -124C-30 -138 40 -140 64 -120V-180H-60Z" fill={c.skinDark} opacity={0.5} />
         <path d={`M${38 + fx} -62C${46 + fx} -52 ${42 + fx} -38 ${34 + fx} -30`} stroke={c.skinLight} strokeWidth={8} fill="none" opacity={0.45} strokeLinecap="round" />
         <ellipse cx={-14 + fx} cy={-52 + fy} rx={13} ry={7} fill={c.blush} opacity={(f ? 0.28 : 0.12) + e.wet * 0.16} /><ellipse cx={43 + fx} cy={-52 + fy} rx={9} ry={7} fill={c.blush} opacity={(f ? 0.28 : 0.12) + e.wet * 0.16} />
-        {!f && (
+        {c.facialHair && <FacialHair c={c} fx={fx} fy={fy} jaw={jaw} />}
+        {!f && !c.facialHair && c.beard > 0 && (
           /* Short beard with a clean cheek line, joined to a moustache */
           <g fill={c.hairColor}>
             <path d={`M-60 -92L-40 -80C-38 -58 -30 -46 -14 -42C-4 -40 -2 ${-46 + fy} ${8 + fx} ${-45 + fy}Q${18 + fx} ${-49 + fy} ${28 + fx} ${-45 + fy}C38 -42 46 -48 51 -62L66 -70V16H-60Z`} opacity={c.beard} />
@@ -363,20 +369,22 @@ const Head = ({s, c, uid, scarf}) => {
       </g>
       <g transform={`translate(${fx} ${fy})`}>
         {f && <g fill={c.lip} opacity={0.16}><ellipse cx={-14} cy={-86} rx={17} ry={8} /><ellipse cx={38} cy={-86} rx={14} ry={8} /></g>}
-        <Eye c={c} s={s} uid={uid} side="near" x={-13} y={-79} sx={1} />
-        <Eye c={c} s={s} uid={uid} side="far" x={37 - head.turn} y={-79} sx={0.84 - head.turn * 0.08} />
-        <g stroke={c.hairColor} strokeWidth={f ? 4.2 : 7} strokeLinecap="round" fill="none">
-          <path d={brow(1)} transform={`translate(-14 ${-103 - e.brow + s.blink})`} /><path d={brow(-1)} transform={`translate(39 ${-103 - e.brow + s.blink}) scale(0.86 1)`} />
+        <Eye c={c} s={s} uid={uid} side="near" x={-13} y={-79 + eyeY} sx={eye} sy={eye} />
+        <Eye c={c} s={s} uid={uid} side="far" x={37 - head.turn} y={-79 + eyeY} sx={(0.84 - head.turn * 0.08) * eye} sy={eye} />
+        <g stroke={c.hairColor} strokeWidth={(f ? 4.2 : 7) * browSize} strokeLinecap="round" fill="none">
+          <path d={brow(1)} transform={`translate(-14 ${-103 - e.brow + s.blink + browY}) scale(1 ${arch})`} /><path d={brow(-1)} transform={`translate(39 ${-103 - e.brow + s.blink + browY}) scale(0.86 ${arch})`} />
         </g>
         {e.tilt < -9 && <path d="M10 -112q4 -4 9 0" stroke={c.skinDark} strokeWidth={2.4} fill="none" opacity={smooth(9, 15, -e.tilt)} strokeLinecap="round" />}
         {e.tilt > 6 && <path d="M10 -102v-9M17 -102v-9" stroke={c.skinDark} strokeWidth={2.4} opacity={smooth(6, 13, e.tilt)} strokeLinecap="round" />}
-        <path d={f ? 'M22 -76C24 -66 27 -58 25 -54C23 -50 17 -50 14 -51' : 'M23 -84C25 -70 31 -60 29 -54C27 -49 18 -49 13 -50'} fill="none" stroke={c.skinDark} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={NOSES[look.nose] ?? (f ? 'M22 -76C24 -66 27 -58 25 -54C23 -50 17 -50 14 -51' : 'M23 -84C25 -70 31 -60 29 -54C27 -49 18 -49 13 -50')} fill="none" stroke={c.skinDark} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
         <path d={`M9 -54q-3 3 0 5`} stroke={c.skinDark} strokeWidth={2.6} fill="none" strokeLinecap="round" />
-        <g transform={`translate(${f ? 15 : 16} -30)`}><Mouth {...m} uid={uid} c={c} /></g>
+        <g transform={`translate(${f ? 15 : 16} -30)${mouthSize === 1 ? '' : ` scale(${mouthSize})`}`}><Mouth {...m} uid={uid} c={c} /></g>
         <Tears s={s} x={-16} y={-68} /><Tears s={s} x={40} y={-68} />
         {c.old && <path d="M-14 -126Q12 -133 40 -126M-8 -116Q14 -122 36 -116M-34 -78l-9 5M-34 -72l-8 9M-12 -52Q-20 -40 -16 -28" stroke={c.skinDark} strokeWidth={2.6} fill="none" strokeLinecap="round" />}
+      {look.mole && <circle cx={look.mole[0]} cy={look.mole[1]} r={2.4} fill={c.ink} />}{look.nosePin && <circle cx={10} cy={-54} r={2.8} fill="#ffe08a" stroke={c.ink} strokeWidth={0.8} />}{look.freckles && range(8).map((i) => <circle key={i} cx={(i < 4 ? -24 : 34) + ((i * 7) % 4) * 5.4} cy={-57 + ((i * 5) % 3) * 4} r={1.5} fill={c.skinDark} opacity={0.8} />)}{look.glasses && <Glasses c={c} />}
       {c.bindi && <circle cx={13} cy={-110} r={3} fill={c.lip} />}
       </g>
+      {FrontHair && <FrontHair s={s} c={c} />}
       {c.hair === 'bun' && (
         <g>
           <path d="M22 -160C2 -158 -30 -140 -39 -104C-42 -92 -43 -84 -48 -74C-56 -66 -64 -72 -66 -96C-66 -156 -28 -188 12 -187C52 -186 72 -152 68 -108C67 -96 64 -84 59 -76C55 -84 54 -92 50 -104C46 -126 40 -146 22 -160Z" fill={c.hairColor} stroke={c.ink} strokeWidth={4.5} strokeLinejoin="round" />
@@ -420,6 +428,7 @@ const Head = ({s, c, uid, scarf}) => {
 export const Character = ({cast: c, pose: s, groundY, uid, between, light = 0.3, scarf = false}) => {
   const place = `translate(${s.loco.x} ${groundY - s.jump}) scale(${s.scale * s.face} ${s.scale})`;
   const Top = TOPS[c.outfit];
+  const Back = HAIR[c.hair]?.back;
   const [nx, ny] = s.neck;
   const rn = c.body.r.neck;
   return (
@@ -427,6 +436,7 @@ export const Character = ({cast: c, pose: s, groundY, uid, between, light = 0.3,
       <ellipse cx={s.loco.x} cy={groundY + 4} rx={92 * s.scale} ry={11 * s.scale} fill="#07060c" opacity={light} />
       <g transform={place}>
         {c.hair === 'bun' && <g transform={headPlace(s, c)}><circle cx={-66} cy={-58} r={33} fill={c.hairColor} stroke={c.ink} strokeWidth={6} /><path d="M-86 -70Q-66 -88 -48 -66M-88 -54Q-70 -66 -54 -40" stroke={c.hairLight} strokeWidth={3} fill="none" strokeLinecap="round" /></g>}
+        {Back && <g transform={headPlace(s, c)}><Back s={s} c={c} /></g>}
         {c.hair === 'long' && <BackHair s={s} c={c} uid={uid} />}
         <Arm arm={s.armFar} c={c} far />
         <Leg leg={s.legFar} c={c} far />
