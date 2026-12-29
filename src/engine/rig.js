@@ -77,7 +77,8 @@ export const solve = (who, cast, act, t, groundY) => {
   const sway = wobble(t * 0.7, cast.seed) * (1 - loco.k);
 
   const lean = loco.lean + num(act.lean) + sway * 1.3 + energy * 1.2;
-  const hip = [sway * 4, -B.hip + loco.bob + squat - air * 4];
+  const sit = num(act.sit); // hips this far behind the feet: seated, together with `squat`
+  const hip = [sway * (sit ? 1 : 4) - sit, -B.hip + loco.bob + squat - air * 4];
   const up = (p) => add(hip, rot(p, lean));
   const chestLift = breathe * 1.4;
   const neck = up([2, -B.torso - chestLift]);
@@ -121,7 +122,7 @@ export const solve = (who, cast, act, t, groundY) => {
     : {w: 21 * e.wide, h: gape * 26, s: e.smile, teeth: e.smile > 0 ? 1 : 0.2, tongue: 0.8, round: e.smile > 0 ? 0 : 0.6};
 
   return {
-    scale, face, loco, jump, lean, hip, neck, talk, t,
+    scale, face, loco, jump, lean, hip, sit, neck, talk, t,
     head: {
       p: add(neck, rot([6, -B.neck], lean * 0.4)),
       rot: lean * 0.25 + num(act.tilt) + sway * 1.6 + Math.sin(t * 4.1) * energy * 1.8 - loco.run * 3 + loco.twist * 1.5,

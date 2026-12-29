@@ -6,6 +6,7 @@ const FONTS = [
   ['Baloo Da 2', '700', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '700', 'baloo-da-2', 'latin'],
   ['Noto Sans Bengali', '500', 'noto-sans-bengali', 'bengali'], ['Noto Sans Bengali', '500', 'noto-sans-bengali', 'latin'],
   ['Tiro Bangla', '400', 'tiro-bangla', 'bengali'], ['Tiro Bangla', '400', 'tiro-bangla', 'latin'],
+  ['Noto Serif Bengali', '800', 'noto-serif-bengali', 'bengali'], ['Noto Serif Bengali', '800', 'noto-serif-bengali', 'latin'],
   ['Baloo Da 2', '800', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '800', 'baloo-da-2', 'latin'],
 ];
 export const useFonts = () => {

@@ -10,7 +10,7 @@ const tmp = path.join(ROOT, 'node_modules/.cache/check.mjs');
 await esbuild.build({
   stdin: {
     contents: `export {solve} from './engine/rig.js'; export {CAST} from './characters/cast.js';
-      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx'; export {ACTS as ACTS2} from './episodes/ep02/shots.jsx'; export {ACTS as ACTS3} from './episodes/ep03/shots.jsx'; export {ACTS as ACTS4} from './episodes/s2ep01/shots.jsx'; export {PEOPLE} from './episodes/s2ep01/people.js';`,
+      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx'; export {ACTS as ACTS2} from './episodes/ep02/shots.jsx'; export {ACTS as ACTS3} from './episodes/ep03/shots.jsx'; export {ACTS as ACTS4} from './episodes/s2ep01/shots.jsx'; export {PEOPLE} from './episodes/s2ep01/people.js'; export {ACTS as ACTS5} from './episodes/s2ep02/shots.jsx'; export {PEOPLE2} from './episodes/s2ep02/people.js';`,
     resolveDir: path.join(ROOT, 'src'),
   },
   bundle: true, format: 'esm', platform: 'node', outfile: tmp, jsx: 'automatic', external: ['react', 'react/jsx-runtime', 'remotion'], logLevel: 'error',
@@ -21,7 +21,7 @@ const {SCENES, VIDEO} = await import('../src/story/demo.js');
 
 let bad = 0;
 const jobs = SCENES.filter((q) => m[q.id]).flatMap((s) => ['nila', 'abir'].map((who) => [s.id, who, m[s.id][who], s.from, s.to]));
-for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2, ...m.ACTS3, ...m.ACTS4]) {
+for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2, ...m.ACTS3, ...m.ACTS4, ...m.ACTS5]) {
   {
     let prev = null;
     let slip = [0, 0];
@@ -29,7 +29,7 @@ for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2, ...m.A
     const nan = [];
     for (let f = Math.round(from * VIDEO.fps); f < to * VIDEO.fps; f++) {
       const t = f / VIDEO.fps;
-      const p = m.solve(who, m.CAST[who] ?? m.PEOPLE[who], act, t, 916);
+      const p = m.solve(who, m.CAST[who] ?? m.PEOPLE[who] ?? m.PEOPLE2[who], act, t, 916);
       const feet = ['near', 'far'].map((k) => ({x: p.loco.x + p[k === 'near' ? 'legNear' : 'legFar'].ankle[0] * p.scale * Math.sign(p.face), down: p.loco[k].y === 0 && p.loco[k].lift < 6 && !p.jump}));
       const hands = [p.armNear.wrist, p.armFar.wrist];
       if ([...hands.flat(), ...p.legNear.knee, ...p.legFar.knee, p.mouth.h].some((v) => !Number.isFinite(v))) nan.push(t);

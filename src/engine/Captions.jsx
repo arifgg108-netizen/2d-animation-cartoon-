@@ -66,14 +66,14 @@ export const CinemaCaptions = ({items, t, y = 1485, size = 82, width = 920, colo
 };
 
 /** One line in a dark teal box with a single yellow key word, low on the screen. */
-export const BoxCaptions = ({items, t, accent = /$^/, y = 1610, size = 53}) => {
+export const BoxCaptions = ({items, t, accent = /$^/, y = 1610, size = 53, font = 'Noto Sans Bengali', weight = 500}) => {
   const p = items.find((q) => t >= q.start - 0.04 && t < q.end);
   if (!p) return null;
   const opacity = easeInOut(clamp((t - p.start + 0.04) / 0.12));
   const key = p.words.findIndex((w) => accent.test(w.text));
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', transform: 'translateY(-50%)'}}>
-      <div style={{padding: '19px 38px 17px', borderRadius: 20, background: '#12303e', boxShadow: '0 6px 18px rgba(0,0,0,.35)', whiteSpace: 'nowrap', fontFamily: 'Noto Sans Bengali', fontWeight: 500, fontSize: size, lineHeight: 1.36, color: '#f6f5f0', opacity}}>
+      <div style={{padding: '19px 38px 17px', borderRadius: 20, background: '#12303e', boxShadow: '0 6px 18px rgba(0,0,0,.35)', whiteSpace: 'nowrap', fontFamily: font, fontWeight: weight, fontSize: size, lineHeight: 1.36, color: '#f6f5f0', opacity}}>
         {p.words.map((w, i) => <span key={i} style={{color: i === key ? '#f0b93a' : undefined}}>{w.text}{i < p.words.length - 1 ? ' ' : ''}</span>)}
       </div>
     </div>
