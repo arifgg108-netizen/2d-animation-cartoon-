@@ -3,6 +3,7 @@
 import React from 'react';
 import {clamp, lerp, range, smooth, wobble} from '../engine/math.js';
 import {finger, HANDS, headPlace, THUMB} from './Character.jsx';
+import {Beard, FaceExtras, LOOK_SHAPE, moreHair, moreTops} from './webtoonLooks.jsx';
 
 const n1 = (v) => Math.round(v * 100) / 100;
 const P = (p) => `${n1(p[0])} ${n1(p[1])}`;
@@ -39,6 +40,7 @@ const Arm = ({arm, c, uid, far}) => {
   const j = [arm.sh, arm.elbow, arm.wrist]; const f = c.sex === 'f'; const id = `${uid}-a${far ? 'f' : 'n'}`;
   const skin = f ? [[0, 12.5], [0.5, 11], [1, 9], [1.3, 9.6], [2, 6]] : [[0, 20], [0.5, 19], [1, 14.5], [1.32, 16], [2, 9.5]];
   const W = f ? [[0, 14.5], [0.6, 13], [1, 11.5], [2, 9]] : [[0, 22], [0.45, 22.5], [1, 19], [1.3, 19], [2, 14]];
+  if (!f && c.outfit !== 'shirt') { W[0] = [0, 16]; W.splice(1, 1, [0.34, 21.5], [0.6, 21]); } // set-in sleeve: no puff above the shoulder seam
   const [cl, sh] = f ? [c.blouse, c.blouseDark] : [c.main, c.mainDark];
   const cuff = (u, col, w) => <path d={`M${P(across(j, W, u, -1.08))}L${P(across(j, W, u, 1.08))}`} stroke={col} strokeWidth={w} />;
   return (
@@ -156,7 +158,7 @@ const Kameez = ({s, c, uid}) => {
     </g>
   );
 };
-const TOPS = {shirt: Shirt, saree: Saree, kameez: Kameez};
+const TOPS = {shirt: Shirt, saree: Saree, kameez: Kameez, ...moreTops({Cel, Line})};
 
 // ── Hair: tapered locks, each one filled, lined and lit ──────────────────────
 /** lock = [x0,y0, x1,y1, x2,y2, x3,y3, width, tone 0..2] */
@@ -224,6 +226,8 @@ const HAIR = {
   },
 };
 
+Object.assign(HAIR, moreHair({Locks}));
+
 // ── Face ─────────────────────────────────────────────────────────────────────
 const SHAPE = {
   f: 'M-46 -104C-50 -152 -22 -177 10 -176C40 -175 56 -150 55 -114C55 -104 52 -96 52.5 -86C53 -72 50 -56 44 -42C37 -26 28 -11 21 -4C16 1 10 1 5 -3C-9 -14 -29 -32 -37 -52C-43 -68 -45 -86 -46 -104Z',
@@ -275,7 +279,7 @@ const Tear = ({s, x, y}) => { const wet = smooth(0.75, 1, s.e.wet); if (!wet) re
 const Wrinkles = ({c}) => <g stroke={c.line} fill="none" strokeLinecap="round" strokeWidth={1.5} opacity={0.55}><path d="M-37 -84l-6 -5M-38 -79l-7 0M-36 -74l-5 4M54 -82l3 -4" /><path d="M-28 -66Q-16 -58 -3 -64M29 -65Q38 -59 47 -66" /><path d="M2 -46C-5 -40 -9 -32 -8 -23M31 -46C37 -40 39 -33 38 -26" strokeWidth={1.9} /><path d="M-22 -128Q4 -134 34 -129M-14 -136Q8 -141 28 -137" opacity={0.7} /><path d="M11 -9Q17 -6 23 -9" /></g>;
 const Head = ({s, c, uid, sw}) => {
   const {head, e} = s; const f = c.sex === 'f'; const fx = head.turn * 6; const fy = head.pitch * 4; const jaw = Math.min(8, s.mouth.h * 0.18); const id = `${uid}-wh`; const Front = HAIR[c.hair].front;
-  const shape = SHAPE[c.look?.old ? 'old' : c.sex];
+  const shape = LOOK_SHAPE[c.look?.shape] ?? SHAPE[c.look?.old ? 'old' : c.sex]; const [ex, ey] = c.look?.eye ?? [1, 1];
   const by = (f ? -111 : -107) - e.brow * 0.85 + s.blink;
   return (
     <g transform={headPlace(s, c)}>
@@ -283,19 +287,19 @@ const Head = ({s, c, uid, sw}) => {
       <g transform={`translate(0 ${n1(jaw * 0.35)})`}>
         <clipPath id={id}><path d={shape} /></clipPath><path d={shape} fill={c.skin} />
         <g clipPath={`url(#${id})`}>
-          <path d={f ? 'M-60 -190H70V-112C62 -138 44 -146 24 -152C-6 -148 -30 -124 -37 -90C-37 -64 -26 -44 -12 -26L-50 -20Z' : 'M-60 -190H70V-104C62 -118 50 -124 42 -128C30 -100 28 -104 20 -128C10 -98 2 -96 -2 -120C-12 -90 -24 -92 -30 -112C-38 -88 -36 -56 -14 -24L-50 -20Z'} fill={c.skinDark} opacity={0.8} />
+          <path d={f ? 'M-60 -190H70V-112C62 -138 44 -146 24 -152C-6 -148 -30 -124 -37 -90C-37 -64 -26 -44 -12 -26L-50 -20Z' : c.hair === 'swept' || c.hair === 'crop' || c.hair === 'sidepart' ? 'M-60 -190H70V-106C64 -124 54 -132 40 -134C8 -138 -22 -126 -34 -98C-40 -72 -32 -46 -12 -24L-50 -20Z' : 'M-60 -190H70V-104C62 -118 50 -124 42 -128C30 -100 28 -104 20 -128C10 -98 2 -96 -2 -120C-12 -90 -24 -92 -30 -112C-38 -88 -36 -56 -14 -24L-50 -20Z'} fill={c.skinDark} opacity={0.8} />
           {[[-17, 14], [41, 9]].map(([x, rx]) => <g key={x}><ellipse cx={x + fx} cy={-52 + fy} rx={rx} ry={6.5} fill={`url(#${uid}-bl)`} opacity={(f ? 0.85 : 0.4) + e.wet * 0.5} />{f && <path d={`M${x + fx - 5} ${-50 + fy}l3 -5M${x + fx} ${-50 + fy}l3 -5M${x + fx + 5} ${-50 + fy}l3 -5`} stroke={c.blush} strokeWidth={1.1} opacity={0.3} strokeLinecap="round" />}</g>)}
-        </g><path d={shape} fill="none" stroke={c.line} strokeWidth={2.2} />
+        <Beard c={c} /></g><path d={shape} fill="none" stroke={c.line} strokeWidth={2.2} />
       </g>
       <g transform={`translate(${n1(fx)} ${n1(fy)})`}>
         {/* nose: a soft wedge of shade, a tip and one nostril line */}
         <path d={f ? 'M22 -66L26 -49Q22 -45 17 -46Z' : 'M23 -82L30 -51Q24 -45 16 -46.5Q21 -52 21 -62Z'} fill={c.skinDark} opacity={0.85} /><path d={f ? 'M25 -55Q28 -50 25 -47.5Q21 -45.5 18 -46.5' : 'M25 -80C27 -68 32 -57 30 -51Q27 -46 20 -46.5M13 -49q-2 2 1 3.4'} stroke={c.line} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <Eye c={c} s={s} uid={uid} x={-14} y={-80} k={1} dir={1} /><Eye c={c} s={s} uid={uid} x={37 - head.turn} y={-80} k={0.84 - head.turn * 0.06} dir={-1} />
+        {[[-14, 1, 1], [37 - head.turn, 0.84 - head.turn * 0.06, -1]].map(([x, k, dir]) => { const E = <Eye key={dir} c={c} s={s} uid={uid} x={x} y={-80} k={k} dir={dir} />; return c.look?.eye ? <g key={dir} transform={`translate(${x} -80) scale(${ex} ${ey}) translate(${-x} 80)`}>{E}</g> : E; })}
         <Brow c={c} x={-14} y={by} k={1} dir={1} tilt={e.tilt} /><Brow c={c} x={38} y={by} k={0.8} dir={-1} tilt={e.tilt} />
         {e.tilt > 6 && <path d="M11 -104l2 -8M19 -104l-1 -8" stroke={c.line} strokeWidth={1.6} opacity={smooth(6, 13, e.tilt) * 0.7} strokeLinecap="round" />}
         <g transform={`translate(${f ? 17 : 18} ${f ? -27 : -26})`}><Lips m={s.mouth} c={c} uid={uid} /></g>
         {c.look?.mole && <circle cx={34} cy={-32} r={1.5} fill={c.lash} />}{c.bindi && <circle cx={13} cy={-114} r={2.8} fill={c.lip} />}
-        {c.look?.old && <Wrinkles c={c} />}
+        {c.look?.old && <Wrinkles c={c} />}<FaceExtras c={c} turn={head.turn} />
         <Tear s={s} x={-20} y={-68} /><Tear s={s} x={42} y={-68} />
       </g>
       <Front c={c} sw={sw} />

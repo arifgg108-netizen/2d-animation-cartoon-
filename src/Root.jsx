@@ -12,6 +12,7 @@ import {Story2Part2} from './episodes/s2ep02/Story2Part2.jsx';
 import {EPISODE as S2EP02} from './episodes/s2ep02/episode.js';
 import {Story2Part3} from './episodes/s2ep03/Story2Part3.jsx';
 import {EPISODE as S2EP03} from './episodes/s2ep03/episode.js';
+import {CastSheet3} from './episodes/s3ep01/CastSheet3.jsx';
 import {Sheet2} from './episodes/s2ep02/Sheet.jsx';
 import {EPISODE as S2EP01} from './episodes/s2ep01/episode.js';
 import {CastSheet} from './episodes/s2ep01/CastSheet.jsx';
@@ -35,6 +36,11 @@ export const Root = () => (
       <Composition id="S2Part2Cast" component={Sheet2} width={1080} height={1920} fps={30} durationInFrames={8} />
       <Composition id="ToonFull" component={WebtoonSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="ToonMotion" component={WebtoonSheet} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={306} />
+      <Composition id="S3Women" component={CastSheet3} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S3Men" component={CastSheet3} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S3Faces" component={CastSheet3} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S3Moods" component={CastSheet3} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S3Moves" component={CastSheet3} defaultProps={{page: 4}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="ToonPortrait" component={WebtoonSheet} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="ToonFaces" component={WebtoonSheet} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S2Cast" component={CastSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
