@@ -96,6 +96,18 @@ const Saree = ({s, c, uid}) => {
   const top = `M-14 ${-H}C-28 ${-H + 7} -43 ${-H + 9} -49 ${-H + 25}C-49 -128 -39 -104 -30 -80L28 -80C38 -102 48 -122 46 -138C47 -154 46 -164 43 ${-H + 24}C39 ${-H + 9} 29 ${-H + 6} 20 ${-H}Z`;
   const skirt = `M-29 -84C-31 -58 -47 -34 -46 2C-46 90 ${l + 16} 220 ${l} ${y}Q${lerp(l, r, 0.3)} ${y + 13 + w} ${lerp(l, r, 0.55)} ${y + 5}T${r} ${y - 3}C${r - 14} 220 45 90 43 2C43 -34 30 -58 28 -84Z`;
   const kn = [s.legFar.knee[0] - s.hip[0], s.legFar.knee[1] - s.hip[1]]; const an = [s.legFar.ankle[0] - s.hip[0], s.legFar.ankle[1] - s.hip[1]];
+  if (s.floor) { // sitting on the ground, legs folded to one side under the saree
+    const g = -s.hip[1]; const m = Math.max(0, g - 63);
+    const pool = `M-29 -84C-40 -52 -66 -22 ${-78} ${g - 44}C${-150 + m * 0.5} ${g - 36} ${-196 + m * 0.6} ${g - 20} ${-190 + m * 0.6} ${g}Q-40 ${g + 13} ${144 - m * 0.4} ${g + 1}C${176 - m * 0.4} ${g - 6} ${164 - m * 0.4} ${g - 40} ${120 - m * 0.3} ${g - 50}C80 ${g - 62 - m * 0.2} 46 -42 28 -84Z`;
+    return (
+      <g>
+        <Cel d={`M-46 ${-H + 16}C-66 -126 -84 -40 -112 ${g - 24}L-52 ${g - 18}C-36 -20 -26 -110 -18 ${-H + 10}Z`} id={`${uid}-an`} fill={c.sheer} line={c.ink} />
+        <Cel d={top} id={`${uid}-blouse`} fill={c.blouse} line={c.ink}><path d={`M-20 ${-H - 5}C-12 ${-H + 22} 0 ${-H + 34} 11 ${-H + 36}C21 ${-H + 30} 27 ${-H + 16} 27 ${-H - 5}Z`} fill={c.skinDark} /></Cel>
+        <Cel d={pool} id={`${uid}-sk`} fill={c.main} line={c.ink}><path d={`M-90 -20C-60 ${g - 30} 40 ${g - 14} 160 ${g - 22}V${g + 30}H-210V${g - 10}Z`} fill={c.mainDark} /><Line c={c.ink} d={`M-30 -44C0 ${g - 50} 60 ${g - 44} 116 ${g - 34}M-60 -4C-20 ${g - 24} 40 ${g - 22} 100 ${g - 16}M-150 ${g - 14}Q-90 ${g - 24} -40 ${g - 12}`} /><path d={`M34 -60C50 ${g - 66} 90 ${g - 50} 122 ${g - 42}`} stroke={c.mainLight} strokeWidth={7} opacity={0.6} fill="none" strokeLinecap="round" /><path d={`M-200 ${g - 3}Q-40 ${g + 10} 170 ${g - 4}`} stroke={c.gold} strokeWidth={9} fill="none" /></Cel>
+        <Cel d={`M-49 ${-H + 27}C-44 ${-H + 9} -30 ${-H + 4} -16 ${-H + 5}C-6 -152 24 -128 45 -102C46 -76 40 -58 41 -30C22 -52 -10 -66 -31 -84C-36 -104 -50 -130 -49 ${-H + 27}Z`} id={`${uid}-dr`} fill={c.main} line={c.ink}><path d={`M-60 ${-H}L-36 ${-H + 12}C-36 -120 -4 -84 44 -52V-20L-60 -80Z`} fill={c.mainDark} /><Line c={c.ink} d={`M-30 ${-H + 9}C-24 -134 10 -100 43 -76M-40 ${-H + 14}C-36 -122 -10 -86 42 -52`} /><path d={`M-17 ${-H + 5}C-7 -152 23 -128 45 -102`} stroke={c.gold} strokeWidth={8} fill="none" /></Cel>
+      </g>
+    );
+  }
   if (s.sit > 40) {
     const [kx, ky] = kn; const [ax, ay] = an; const by = ay + 20;
     const lap = `M-29 -84C-34 -58 -62 -38 -64 -4C-66 22 -40 44 0 46C50 50 ${kx - 70} ${ky + 50} ${kx - 52} ${ky + 62}C${kx - 60} ${ky + 110} ${ax - 52} ${by - 40} ${ax - 50} ${by}Q${ax} ${by + 12 + w} ${ax + 46} ${by - 2}C${ax + 40} ${by - 60} ${kx + 34} ${ky + 60} ${kx + 27} ${ky + 8}C${kx + 22} ${ky - 26} ${kx - 20} ${ky - 36} ${kx - 60} ${ky - 32}C70 -40 38 -50 28 -84Z`;
@@ -322,7 +334,7 @@ export const WebtoonCharacter = ({cast: c, pose: s, groundY, uid, between, light
       </defs>
       <g filter={lit}><g transform={place}>
         {Back && <g transform={headPlace(s, c)}><Back c={c} sw={sw} /></g>}
-        <Arm arm={s.armFar} c={c} uid={uid} far /><Leg leg={s.legFar} c={c} uid={uid} far /><Leg leg={s.legNear} c={c} uid={uid} />
+        <Arm arm={s.armFar} c={c} uid={uid} far />{!s.floor && <><Leg leg={s.legFar} c={c} uid={uid} far /><Leg leg={s.legNear} c={c} uid={uid} /></>}
         <clipPath id={`${uid}-wn`}><path d={neck} /></clipPath><path d={neck} fill={c.skin} stroke={c.line} strokeWidth={2} /><path clipPath={`url(#${uid}-wn)`} d={`M${n1(hx - 50)} ${n1(hy - 40)}H${n1(hx + 50)}V${n1(hy + 2)}Q${n1(hx + 8)} ${n1(hy + 22)} ${n1(hx - 50)} ${n1(hy + 8)}Z`} fill={c.skinDark} />
         <g transform={`translate(${P(s.hip)}) rotate(${s.lean})`}><Top s={s} c={c} uid={uid} /></g>
         <Head s={s} c={c} uid={uid} sw={sw} />

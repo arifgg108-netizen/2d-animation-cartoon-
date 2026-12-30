@@ -122,7 +122,7 @@ export const solve = (who, cast, act, t, groundY) => {
     : {w: 21 * e.wide, h: gape * 26, s: e.smile, teeth: e.smile > 0 ? 1 : 0.2, tongue: 0.8, round: e.smile > 0 ? 0 : 0.6};
 
   return {
-    scale, face, loco, jump, lean, hip, sit, neck, talk, t,
+    scale, face, loco, jump, lean, hip, sit, floor: !!act.floor, neck, talk, t,
     head: {
       p: add(neck, rot([6, -B.neck], lean * 0.4)),
       rot: lean * 0.25 + num(act.tilt) + sway * 1.6 + Math.sin(t * 4.1) * energy * 1.8 - loco.run * 3 + loco.twist * 1.5,

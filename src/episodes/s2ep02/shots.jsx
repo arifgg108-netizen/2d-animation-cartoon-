@@ -11,24 +11,24 @@ import {maa, neela, neelaPast, rashed, rashedPlain} from './people.js';
 import {bn, Calendar, clamp, Crash, easeInOut, Folded, Glow, INK, lerp, Near, NewsPage, pop, Rain, range, Shaft, smooth, Splashes, T, Tiffin, TinRoom, Village, wobble} from './sets.jsx';
 
 const G = 985;
-const LIGHT = {
+export const LIGHT = {
   day: {rim: '#ffe6b4', form: {side: -1, shade: '#1c1440', depth: 0.5, glow: 0.42}}, night: {rim: '#ffc170', form: {side: 1, shade: '#2a0f30', depth: 0.5, glow: 0.45}}, nightL: {rim: '#ffc170', form: {side: -1, shade: '#2a0f30', depth: 0.5, glow: 0.45}},
   past: {rim: '#ffe0ac', form: {side: -1, shade: '#5a2036', depth: 0.34, glow: 0.35}}, moon: {rim: '#a9c4ff', form: {side: -1, shade: '#0c0f38', depth: 0.5, glow: 0.4}}, dusk: {rim: '#ffb983', form: {side: 1, shade: '#2c1248', depth: 0.5, glow: 0.4}}, sun: {rim: '#fff0c4', form: {side: 1, shade: '#3a2450', depth: 0.36, glow: 0.35}},
 };
-const P = ({c, act, t, uid, who = '-', g = G, lit = 'day', prop, ...rest}) => { const pose = solve(who, c, act, t, g); return <Character cast={c} pose={pose} groundY={g} uid={uid} between={prop?.(pose)} {...LIGHT[lit]} {...rest} />; };
+export const P = ({c, act, t, uid, who = '-', g = G, lit = 'day', prop, ...rest}) => { const pose = solve(who, c, act, t, g); return <Character cast={c} pose={pose} groundY={g} uid={uid} between={prop?.(pose)} {...LIGHT[lit]} {...rest} />; };
 const track = (v) => (Array.isArray(v) && Array.isArray(v[0]) ? v : [[0, v]]);
-const stand = (x, face, emotion, more = {}) => ({x: [[0, x]], facing: [[0, face]], emotion: track(emotion), near: [[0, 'relax']], far: [[0, 'relax']], look: [[0, [0.6, 0]]], ...more});
-const LAP = {sh: 8, el: 50, wr: 14, swing: 0, hand: 'relax'}; const LAP2 = {sh: 15, el: 50, wr: 10, swing: 0, hand: 'relax'};
-const seat = (x, face, emotion, more = {}) => ({...stand(x, face, emotion), sit: [[0, 165]], squat: [[0, 205]], near: [[0, LAP]], far: [[0, LAP2]], lean: [[0, 3]], ...more});
-const Vig = ({k = 0.6, c = '8,5,20', y = 42}) => <Tint mode="normal" bg={`radial-gradient(ellipse at 50% ${y}%, transparent 34%, rgba(${c},${k}) 100%)`} />;
-const DAY = <><Tint mode="soft-light" bg="linear-gradient(100deg, rgba(255,214,140,.55), rgba(40,40,110,.45) 85%)" /><Vig k={0.72} /></>;
-const LAMP = <><Tint mode="soft-light" bg="radial-gradient(ellipse at 48% 32%, rgba(255,190,90,.7), rgba(50,16,70,.6) 85%)" /><Vig k={0.72} c="16,5,22" /></>;
-const PAST = <><Tint mode="soft-light" bg="linear-gradient(180deg, rgba(255,196,120,.5), rgba(170,70,60,.35))" /><Vig k={0.6} c="70,26,20" y={45} /></>;
-const MOON = <><Tint mode="multiply" bg="linear-gradient(180deg, #a4b0ea, #bdb9e6 60%, #878dcb)" /><Vig k={0.7} /></>;
-const N = 900; const M = 1022; // where Neela's and Maa's feet are when they sit together
-const HOLD = [960, 706];
+export const stand = (x, face, emotion, more = {}) => ({x: [[0, x]], facing: [[0, face]], emotion: track(emotion), near: [[0, 'relax']], far: [[0, 'relax']], look: [[0, [0.6, 0]]], ...more});
+export const LAP = {sh: 8, el: 50, wr: 14, swing: 0, hand: 'relax'}; const LAP2 = {sh: 15, el: 50, wr: 10, swing: 0, hand: 'relax'};
+export const seat = (x, face, emotion, more = {}) => ({...stand(x, face, emotion), sit: [[0, 165]], squat: [[0, 205]], near: [[0, LAP]], far: [[0, LAP2]], lean: [[0, 3]], ...more});
+export const Vig = ({k = 0.6, c = '8,5,20', y = 42}) => <Tint mode="normal" bg={`radial-gradient(ellipse at 50% ${y}%, transparent 34%, rgba(${c},${k}) 100%)`} />;
+export const DAY = <><Tint mode="soft-light" bg="linear-gradient(100deg, rgba(255,214,140,.55), rgba(40,40,110,.45) 85%)" /><Vig k={0.72} /></>;
+export const LAMP = <><Tint mode="soft-light" bg="radial-gradient(ellipse at 48% 32%, rgba(255,190,90,.7), rgba(50,16,70,.6) 85%)" /><Vig k={0.72} c="16,5,22" /></>;
+export const PAST = <><Tint mode="soft-light" bg="linear-gradient(180deg, rgba(255,196,120,.5), rgba(170,70,60,.35))" /><Vig k={0.6} c="70,26,20" y={45} /></>;
+export const MOON = <><Tint mode="multiply" bg="linear-gradient(180deg, #a4b0ea, #bdb9e6 60%, #878dcb)" /><Vig k={0.7} /></>;
+export const N = 900; const M = 1022; // where Neela's and Maa's feet are when they sit together
+export const HOLD = [960, 706];
 /** One consistent two-hander on the bed. */
-const Bed = ({t, n, m, uid, items, mode = 'day', whoN = '-', whoM = '-', prop, ...cam}) => <><View t={t} {...cam}><TinRoom t={t} mode={mode} items={items} /><Layer>{n && <P c={neela} act={n} t={t} uid={`${uid}n`} who={whoN} lit="day" />}{m && <P c={maa} act={m} t={t} uid={`${uid}m`} who={whoM} lit="day" prop={prop} />}</Layer></View>{DAY}</>;
+export const Bed = ({t, n, m, uid, items, mode = 'day', whoN = '-', whoM = '-', prop, ...cam}) => <><View t={t} {...cam}><TinRoom t={t} mode={mode} items={items} /><Layer>{n && <P c={neela} act={n} t={t} uid={`${uid}n`} who={whoN} lit="day" />}{m && <P c={maa} act={m} t={t} uid={`${uid}m`} who={whoM} lit="day" prop={prop} />}</Layer></View>{DAY}</>;
 
 // 1 ── The lover she imagined ─────────────────────────────────────────────────
 const imagine = stand(1080, -1, [[0, 'suspicious'], [2.2, 'angry', 0.6]], {near: [[0, 'bag']], far: [[0, 'relax'], [1.6, {sh: 2, el: 24, wr: 0, swing: 0, hand: 'fist', shake0: 1.4, shake1: 9}, 0.5]], look: [[0, [0.6, -0.25]]], tilt: [[0, 5], [2.2, -4, 0.8]]});
@@ -53,7 +53,7 @@ const mute = stand(900, 1, [[0, 'hurt'], [17.6, 'guilty', 0.6]], {look: [[0, [0.
 export const Mute = ({t}) => <AbsoluteFill><View t={t} x={[[16.5, 925]]} y={[[16.5, 430], [19, 440]]} zoom={[[16.5, 2.1], [19, 2.5]]}><Home t={t} tone="warm" h={8} m={20} /><Layer><P c={rashedPlain} act={mute} t={t} uid="r3" lit="past" /></Layer></View>{PAST}<Near t={t} kind="curtain" side={1} color="#7a1f2c" /></AbsoluteFill>;
 const goR = {...stand(0, 1, 'hurt'), x: [[18.5, 700, 150], [21.3, 1120, 150]], near: [[0, 'bag']], far: [[0, 'carry']], look: [[0, [0.5, 0.4]]], tilt: [[0, 5]]};
 const goM = {...stand(0, 1, 'hurt'), x: [[18.5, 520, 150], [21.3, 940, 150]], look: [[0, [0.3, 0.7]]], tilt: [[0, 9]], lean: [[0, 7]], near: [[0, 'heart']]};
-const Bundle = ({x, y, s = 1}) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-58 86C-72 20 -30 -6 0 -6C34 -6 68 22 56 86C40 112 -44 112 -58 86Z" fill="#c8794a" stroke={INK} strokeWidth={4} /><path d="M10 -4C40 6 62 34 56 86C48 100 30 106 10 106C34 70 30 30 10 -4Z" fill="#94502e" /><path d="M-14 0Q-30 -34 -44 -28M12 0Q24 -38 42 -28" stroke="#c8794a" strokeWidth={13} strokeLinecap="round" /></g>;
+export const Bundle = ({x, y, s = 1}) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-58 86C-72 20 -30 -6 0 -6C34 -6 68 22 56 86C40 112 -44 112 -58 86Z" fill="#c8794a" stroke={INK} strokeWidth={4} /><path d="M10 -4C40 6 62 34 56 86C48 100 30 106 10 106C34 70 30 30 10 -4Z" fill="#94502e" /><path d="M-14 0Q-30 -34 -44 -28M12 0Q24 -38 42 -28" stroke="#c8794a" strokeWidth={13} strokeLinecap="round" /></g>;
 export const Leaving = ({t}) => <AbsoluteFill><View t={t} x={(u) => 610 + (u - 18.5) * 150 + 40} y={[[18.7, 560]]} zoom={[[18.7, 1.42], [21.2, 1.52]]}><Lane t={t} /><Layer><Shaft t={t} id="lv" x={620} y={-300} o={0.3} rot={-30} /><P c={maa} act={goM} t={t} uid="m4" lit="sun" /><P c={rashedPlain} act={goR} t={t} uid="r4" lit="sun" prop={(p) => <Bundle x={p.handFar[0]} y={p.handFar[1]} s={0.95} />} /></Layer></View><Tint mode="soft-light" bg="linear-gradient(180deg, rgba(255,170,110,.6), rgba(80,40,90,.45))" /><Vig k={0.6} c="50,20,36" /></AbsoluteFill>;
 const back = stand(800, 1, [[0, 'guilty'], [22.8, 'casual', 0.3], [24.4, 'guilty', 0.4]], {far: [[0, 'relax'], [22.9, 'shrug', 0.4], [24.4, 'relax', 0.4]], look: [[0, [0.3, 0.6]], [22.8, [0.7, 0], 0.25], [23.9, [-0.3, 0.5], 0.3]], tilt: [[0, 7], [22.8, -2, 0.4], [24, 7, 0.4]]});
 const hears = stand(1100, -1, [[0, 'suspicious'], [23.9, 'neutral', 0.4]], {near: [[0, 'heart']]});
@@ -62,7 +62,7 @@ const glad = stand(960, 1, [[0, 'neutral'], [25.8, 'laugh', 0.4], [26.8, 'warm',
 export const Glad = ({t}) => <AbsoluteFill><View t={t} x={[[25.2, 985]]} y={[[25.2, 440]]} zoom={[[25.2, 2.1], [27.6, 2.45]]}><Home t={t} tone="day" h={9} m={0} /><Layer><Shaft t={t} id="gl" x={560} y={-300} o={0.4} /><P c={neelaPast} act={glad} t={t} uid="n5" lit="sun" form={{side: -1, shade: '#5a2036', depth: 0.3, glow: 0.4}} /></Layer></View>{PAST}</AbsoluteFill>;
 const ghost = seat(850, 1, 'warm', {look: [[0, [0.7, 0]]], tilt: [[0, 4]]});
 const careless = stand(1165, 1, [[0, 'warm']], {far: [[0, 'hairHold']], near: [[0, 'relax']], look: [[0, [0.6, -0.2]]], tilt: [[0, -5]]});
-const Chair = () => <g stroke={INK} strokeWidth={3} strokeLinejoin="round"><path d="M586 560C580 470 640 440 690 450L700 800H610Z" fill="#c08a4e" />{range(5).map((i) => <path key={i} d={`M${604 + i * 19} ${486 - i * 6}L${624 + i * 16} 800`} stroke="#8a5c2c" />)}<path d="M600 792H850V826H600Z" fill="#c08a4e" /><path d="M612 826L600 990M838 826L850 990M640 826V980M806 826V980" stroke="#8a5c2c" strokeWidth={13} /><path d="M690 690H846" stroke="#8a5c2c" strokeWidth={14} strokeLinecap="round" /><path d="M836 690V796" stroke="#8a5c2c" strokeWidth={11} /></g>;
+export const Chair = () => <g stroke={INK} strokeWidth={3} strokeLinejoin="round"><path d="M586 560C580 470 640 440 690 450L700 800H610Z" fill="#c08a4e" />{range(5).map((i) => <path key={i} d={`M${604 + i * 19} ${486 - i * 6}L${624 + i * 16} 800`} stroke="#8a5c2c" />)}<path d="M600 792H850V826H600Z" fill="#c08a4e" /><path d="M612 826L600 990M838 826L850 990M640 826V980M806 826V980" stroke="#8a5c2c" strokeWidth={13} /><path d="M690 690H846" stroke="#8a5c2c" strokeWidth={14} strokeLinecap="round" /><path d="M836 690V796" stroke="#8a5c2c" strokeWidth={11} /></g>;
 export const Unasked = ({t}) => <AbsoluteFill><View t={t} x={[[27.4, 930], [31.1, 830]]} y={[[27.4, 570], [31.1, 600]]} zoom={[[27.4, 1.3], [31.1, 1.65]]}><Home t={t} tone="day" h={5} m={10} /><Layer><Chair /><g opacity={0.85 * (1 - smooth(28.6, 30.5, t))} style={{filter: `blur(${smooth(28.6, 30.5, t) * 7}px)`}}><P c={maa} act={ghost} t={t} uid="m6" lit="past" light={0} /></g><P c={neelaPast} act={careless} t={t} uid="n6" lit="past" /></Layer></View>{PAST}</AbsoluteFill>;
 
 // 9–14 ── What Rashed never told ──────────────────────────────────────────────
@@ -91,8 +91,8 @@ const praised = seat(N, 1, [[0, 'guilty'], [48.9, 'hurt', 0.5], [51.2, 'shocked'
 export const Praise = ({t}) => <AbsoluteFill><Bed t={t} n={praised} m={praise} uid="p" whoM="maa" {...cuts([[46.3, 48.5, [1170, 600, 2.1], [1175, 590, 2.4]], [48.5, 50.45, [960, 585, 1.5], [975, 580, 1.65]], [50.45, 52.8, [1172, 590, 2.3], [1178, 580, 2.65]]])} /></AbsoluteFill>;
 const breath = seat(N, 1, [[0, 'shocked'], [54.2, 'crying', 0.6]], {near: [[0, 'relax'], [53.3, 'heart', 0.4]], look: [[0, [0.7, 0]], [54.1, [0.4, 0.6], 0.4]], tilt: [[0, -3], [54.1, 6, 0.6]]});
 export const Breath = ({t}) => <AbsoluteFill><AbsoluteFill style={{filter: `saturate(${lerp(1, 0.45, smooth(52.9, 53.6, t))})`}}><Bed t={t} n={breath} uid="br" x={[[52.6, 755]]} y={[[52.6, 555], [55.5, 545]]} zoom={[[52.6, 2.5], [53.3, 2.95], [55.5, 3.15]]} /></AbsoluteFill><Vig k={0.8} /></AbsoluteFill>;
-const banish = stand(1130, -1, [[0, 'angry']], {far: [[0, 'relax'], [55.9, 'accuse', 0.35]], near: [[0, 'bag']], tilt: [[0, -3]], lean: [[0, 3]]});
-const cast = {...stand(0, -1, 'crying'), x: [[55.2, 820, -46], [58.6, 660, -46]], near: [[0, 'heart']], look: [[0, [0.3, 0.8]]], tilt: [[0, 13]], lean: [[0, 8]]};
+export const banish = stand(1130, -1, [[0, 'angry']], {far: [[0, 'relax'], [55.9, 'accuse', 0.35]], near: [[0, 'bag']], tilt: [[0, -3]], lean: [[0, 3]]});
+export const cast = {...stand(0, -1, 'crying'), x: [[55.2, 820, -46], [58.6, 660, -46]], near: [[0, 'heart']], look: [[0, [0.3, 0.8]]], tilt: [[0, 13]], lean: [[0, 8]]};
 export const Banished = ({t}) => <AbsoluteFill><AbsoluteFill style={{filter: 'saturate(.35) contrast(1.08)'}}><View t={t} x={[[55.2, 930], [58.4, 860]]} y={[[55.2, 560]]} zoom={[[55.2, 1.4], [58.4, 1.6]]}><Home t={t} tone="warm" h={7} m={5} door={1} /><Layer><P c={neelaPast} act={banish} t={t} uid="n12" lit="past" /><P c={maa} act={cast} t={t} uid="m12" lit="past" prop={(p) => <Bundle x={p.handFar[0]} y={p.handFar[1]} s={0.8} />} /></Layer></View></AbsoluteFill>{PAST}</AbsoluteFill>;
 const tells = seat(820, 1, [[0, 'warm'], [60.5, 'guilty', 0.5]], {far: [[0, 'explain'], [60.4, 'relax', 0.5]], look: [[0, [0.7, -0.1]], [60.4, [0.2, 0.7], 0.4]], tilt: [[0, -3], [60.4, 7, 0.5]]});
 const believes = seat(1080, -1, [[0, 'warm'], [59.6, 'laugh', 0.4], [60.5, 'warm', 0.4]], {near: [[0, 'heart']], look: [[0, [0.7, 0]]], tilt: [[0, 5]]});
@@ -106,8 +106,8 @@ const asks = seat(M, -1, [[0, 'warm'], [65.2, 'pleading', 0.4]], {...holds, look
 const asked = seat(N, 1, [[0, 'crying']], {...held, look: [[0, [0.3, 0.8]]], tilt: [[0, 9]]});
 export const Asks = ({t}) => <AbsoluteFill><Bed t={t} n={asked} m={asks} uid="as" whoM="maa" {...cuts([[63.2, 65.0, [965, 585, 1.55], [985, 580, 1.7]], [65.0, 67.6, [1175, 590, 2.4], [1180, 580, 2.75]]])} /></AbsoluteFill>;
 const choke = seat(N, 1, [[0, 'hurt'], [68.6, 'crying', 0.5]], {...held, look: [[0, [0.7, 0]], [67.8, [0.2, 0.9], 0.4], [70, [0.6, 0.3], 0.4]], tilt: [[0, 0], [67.8, 11, 0.7], [70, 4, 0.5]]});
-const Garland = () => <g>{range(29).map((i) => { const u = i / 28; const e = 0.2; const side = u < e ? u / e : u > 1 - e ? (1 - u) / e : 1; const a = clamp((u - e) / (1 - 2 * e)) * Math.PI; return <circle key={i} cx={-Math.cos(a) * 60} cy={lerp(-126, -58, side) + Math.sin(a) * 54} r={7.6} fill={i % 2 ? '#ffb02e' : '#fff3d0'} stroke="#8a4a10" strokeWidth={1.4} />; })}</g>;
-const portrait = stand(0, 1, 'warm', {look: [[0, [0.3, 0]]]});
+export const Garland = () => <g>{range(29).map((i) => { const u = i / 28; const e = 0.2; const side = u < e ? u / e : u > 1 - e ? (1 - u) / e : 1; const a = clamp((u - e) / (1 - 2 * e)) * Math.PI; return <circle key={i} cx={-Math.cos(a) * 60} cy={lerp(-126, -58, side) + Math.sin(a) * 54} r={7.6} fill={i % 2 ? '#ffb02e' : '#fff3d0'} stroke="#8a4a10" strokeWidth={1.4} />; })}</g>;
+export const portrait = stand(0, 1, 'warm', {look: [[0, [0.3, 0]]]});
 export const Choke = ({t}) => { const k = smooth(68.5, 69.0, t) - smooth(70.0, 70.5, t); return <AbsoluteFill><Bed t={t} n={choke} uid="ck" x={[[67.3, 760]]} y={[[67.3, 560]]} zoom={[[67.3, 2.3], [71, 2.7]]} />
   <AbsoluteFill style={{opacity: k}}><AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, #4a2a3c, #0c0614)'}} /><Flat2D><Glow id="ck" x={960} y={400} r={640} color="#ffc266" opacity={0.6} /><g transform={`translate(960 850) scale(${lerp(5.6, 6.1, clamp((t - 68.4) / 2))})`}><Photo x={0} y={0}><g transform="translate(-4 716)"><P c={rashedPlain} act={portrait} t={1} g={0} uid="r15" light={0} rim={null} form={undefined} /></g></Photo><Garland /></g></Flat2D><Vig k={0.7} /></AbsoluteFill></AbsoluteFill>; };
 const lies = seat(N, 1, [[0, 'hurt'], [71.0, 'bitter', 0.35], [73.9, 'crying', 0.5]], {...held, look: [[0, [0.3, 0.6]], [71.0, [0.7, 0], 0.25], [72.6, [0.2, 0.5], 0.3], [73.2, [0.7, 0], 0.3]], tilt: [[0, 8], [71.0, -2, 0.4], [73.6, 7, 0.5]]});
