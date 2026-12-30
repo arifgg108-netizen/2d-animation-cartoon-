@@ -151,6 +151,9 @@ Part 1, "এগারো দিন পর": `npm run mix:s2ep01`, then `npm run 
 Part 2 is in `src/episodes/s2ep02`: `npm run mix:s2ep02`, then `npm run render:s2ep02`. It adds seated poses (`sit` with
 `squat` in an act), soft form lighting (`form` on `<Character>`), light shafts, blurred foreground and film grain.
 
+Part 3, the finale, is in `src/episodes/s2ep03`: `npm run mix:s2ep03`, then `npm run render:s2ep03`. It adds sitting on the
+floor (`floor: true` with `squat` 345). `PROJECT_MASTER.md` is the reference for the whole project.
+
 `src/characters/Webtoon.jsx` is the style of the new story: clean line, cel shading, large expressive eyes, layered hair
 and a warm rim light. A cast with `style: 'webtoon'` (see `s2ep01/webtoon.js`) is drawn with it from the same poses;
 earlier episodes keep their own look.

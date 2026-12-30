@@ -80,11 +80,11 @@ export const Village = ({t, shut = 0, inside}) => (
 
 // ── The accident ─────────────────────────────────────────────────────────────
 const Wheel = ({x, y, spin = 0}) => <g transform={`translate(${x} ${y})`}><circle r={92} fill="none" stroke="#0d0f18" strokeWidth={30} /><circle r={74} fill="none" stroke="#b9c2cf" strokeWidth={7} /><g transform={`rotate(${spin})`}>{range(6).map((i) => <path key={i} d="M0 0V-72" stroke="#8f99aa" strokeWidth={7} transform={`rotate(${i * 60})`} />)}</g><circle r={19} fill="#5a6374" stroke="#0d0f18" strokeWidth={4} /></g>;
-export const Bike = ({x, y, s = 1, r = 0, spin}) => (
+export const Bike = ({x, y, s = 1, r = 0, spin, whole}) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} strokeLinejoin="round"><Wheel x={-240} y={0} spin={spin} /><Wheel x={245} y={0} /><path d="M-240 0L-120 -20L-60 -110" stroke="#3a4256" strokeWidth={17} fill="none" /><path d="M245 0L168 -190" stroke="#aab4c4" strokeWidth={17} strokeLinecap="round" />
     <path d="M-104 -96L60 -100L112 -20L20 34H-84Z" fill="#4a5266" stroke="#0d0f18" strokeWidth={5} /><circle cx={-8} cy={-22} r={44} fill="#727d92" stroke="#0d0f18" strokeWidth={5} /><path d="M-30 -48H16M-36 -30H22M-36 -12H22" stroke="#4a5266" strokeWidth={6} /><path d="M-20 34C-120 50 -220 40 -330 24" stroke="#c7cfdb" strokeWidth={17} fill="none" strokeLinecap="round" />
     <path d="M-10 -190C40 -222 130 -216 176 -170L150 -120C90 -92 30 -96 -14 -112Z" fill="#c02a33" stroke="#0d0f18" strokeWidth={5} /><path d="M10 -190C50 -208 110 -204 150 -174" stroke="#ff8a80" strokeWidth={9} fill="none" strokeLinecap="round" /><path d="M-14 -112C30 -96 90 -92 150 -120L156 -136C90 -112 30 -114 -12 -132Z" fill="#7d1620" /><path d="M-236 -150C-160 -170 -70 -166 -8 -146L-14 -106C-80 -116 -150 -112 -210 -106Z" fill="#1d212e" stroke="#0d0f18" strokeWidth={5} /><path d="M-300 -96C-250 -140 -190 -112 -170 -90" stroke="#c02a33" strokeWidth={20} fill="none" strokeLinecap="round" />
-    <path d="M168 -190L196 -150M168 -190L122 -232M122 -232L92 -226" stroke="#0d0f18" strokeWidth={13} strokeLinecap="round" /><circle cx={204} cy={-152} r={33} fill="#e8edf4" stroke="#0d0f18" strokeWidth={6} /><path d="M196 -176L206 -150L192 -138L212 -126" stroke="#5a6374" strokeWidth={4} fill="none" /></g>
+    <path d="M168 -190L196 -150M168 -190L122 -232M122 -232L92 -226" stroke="#0d0f18" strokeWidth={13} strokeLinecap="round" /><circle cx={204} cy={-152} r={33} fill="#e8edf4" stroke="#0d0f18" strokeWidth={6} />{!whole && <path d="M196 -176L206 -150L192 -138L212 -126" stroke="#5a6374" strokeWidth={4} fill="none" />}</g>
 );
 /** The road that night. `still`: the frozen, printed version. */
 export const Crash = ({t, still}) => { const b = still ? 0 : Math.sin(t * 8); return (
