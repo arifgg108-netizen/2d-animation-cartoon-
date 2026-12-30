@@ -84,7 +84,8 @@ for (let i = 0; i < words.length; i++) {
 const out = lines.map((text, k) => {
   const ws = words.filter((w) => w.line === k);
   const start = ws[0].t;
-  const snap = speech.map((s) => s[0]).filter((s) => Math.abs(s - start) < 0.35).sort((x, y) => Math.abs(x - start) - Math.abs(y - start))[0];
+  const before = words.filter((w) => w.line < k).at(-1)?.t ?? -1; // the voice may start a little earlier than the first letter that was recognised
+  const snap = speech.map((s) => s[0]).filter((s) => Math.abs(s - start) < 0.35 || (s < start && start - s < 0.6 && s > before + 0.3)).sort((x, y) => Math.abs(x - start) - Math.abs(y - start))[0];
   if (snap !== undefined && snap < (ws[1]?.t ?? Infinity)) ws[0].t = snap;
   return {text, start: ws[0].t, snapped: snap !== undefined, words: ws};
 });
