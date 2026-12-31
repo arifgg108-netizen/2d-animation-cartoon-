@@ -16,6 +16,8 @@ import {Story3Part1} from './episodes/s3ep01/Story3Part1.jsx';
 import {EPISODE as S3EP01} from './episodes/s3ep01/episode.js';
 import {Story3Part2} from './episodes/s3ep02/Story3Part2.jsx';
 import {EPISODE as S3EP02} from './episodes/s3ep02/episode.js';
+import {Story3Part3} from './episodes/s3ep03/Story3Part3.jsx';
+import {EPISODE as S3EP03} from './episodes/s3ep03/episode.js';
 import {CastSheet3} from './episodes/s3ep01/CastSheet3.jsx';
 import {Sheet2} from './episodes/s2ep02/Sheet.jsx';
 import {EPISODE as S2EP01} from './episodes/s2ep01/episode.js';
@@ -38,6 +40,7 @@ export const Root = () => (
     <Composition id="Story2Part3" component={Story2Part3} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S2EP03.fps} durationInFrames={Math.round(S2EP03.duration * S2EP03.fps)} />
     <Composition id="Story3Part1" component={Story3Part1} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP01.fps} durationInFrames={Math.round(S3EP01.duration * S3EP01.fps)} />
     <Composition id="Story3Part2" component={Story3Part2} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP02.fps} durationInFrames={Math.round(S3EP02.duration * S3EP02.fps)} />
+    <Composition id="Story3Part3" component={Story3Part3} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP03.fps} durationInFrames={Math.round(S3EP03.duration * S3EP03.fps)} />
     <Folder name="Season-2-cast">
       <Composition id="S2Part2Cast" component={Sheet2} width={1080} height={1920} fps={30} durationInFrames={8} />
       <Composition id="ToonFull" component={WebtoonSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />

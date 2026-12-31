@@ -7,9 +7,9 @@ import {Clock, Floor, Glass, Glow, Gradient, INK, lerp, pop, range, smooth, T, T
 // ── Living room, evenings ────────────────────────────────────────────────────
 const EVE = {...TONE.day, wall: ['#5c4a63', '#7a5f6c', '#94736f'], stripe: '#a78380', floor: ['#7b4f3e', '#3f2630'], board: '#4e3138', wood: '#8a5538', woodD: '#5e3626', woodL: '#b57a50', sky: ['#141c48', '#4a4a8c'], curtain: '#b5654c', curtainD: '#8f4838'};
 const ROSE = {...EVE, wall: ['#4f3f6c', '#6d5280', '#8b6688'], stripe: '#9f7da2', curtain: '#d88aa4', curtainD: '#b0637f', board: '#46305a'};
-export const Lounge = ({t, rose, children, front}) => { const c = rose ? ROSE : EVE; const id = rose ? 'lgr' : 'lg'; return (<>
+export const Lounge = ({t, rose, children, front, h = 9, m = 20}) => { const c = rose ? ROSE : EVE; const id = rose ? 'lgr' : 'lg'; return (<>
   <Layer depth={0.92}><Wall c={c} id={id} /><Window c={c} id={id} x={1330} y={290} t={t} night />
-    {!rose && <Clock x={1010} y={120} r={52} h={9} m={20} s={t % 60} />}
+    {!rose && <Clock x={1010} y={120} r={52} h={h} m={m} s={t % 60} />}
     {(rose ? [[830, 170, 90, 120], [960, 230, 80, 80]] : [[720, 200, 110, 140], [860, 250, 80, 100]]).map(([x, y, w, h], i) => <g key={i}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} fill="#e9d7b6" stroke={c.woodD} strokeWidth={9} /><path d={`M${x - w / 2 + 12} ${y + h / 2 - 14}L${x - 6} ${y - 6}L${x + w / 2 - 12} ${y + h / 2 - 14}Z`} fill={['#4f8f8a', '#c9566a'][i]} opacity={0.8} /></g>)}</Layer>
   <Layer><Floor c={c} id={id} />
     <g transform="translate(560 985)"><path d="M-44 0H44M0 0V-520" stroke="#2c1a24" strokeWidth={12} strokeLinecap="round" /><path d="M-74 -500L-44 -640H44L74 -500Z" fill="#ffdf9c" stroke={INK} strokeWidth={3} /><path d="M20 -640H44L74 -500H34Z" fill="#e8b45e" /></g>
