@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:BB;font-weight:600;src:url(../fonts/baloo-da-2-bengali-600-normal.woff2)}@font-face{font-family:BB;font-weight:800;src:url(../fonts/baloo-da-2-bengali-800-normal.woff2)}@font-face{font-family:BL;font-weight:600;src:url(../fonts/baloo-da-2-latin-600-normal.woff2)}@font-face{font-family:BL;font-weight:800;src:url(../fonts/baloo-da-2-latin-800-normal.woff2)}body{margin:0;background:#000}</style><canvas id=v width=1080 height=1920></canvas>
+<script src=cues.js></script><script src=lib.js></script><script src=scenes.js></script><script>
+let ENV=[];const view=document.getElementById('v').getContext('2d',{willReadFrequently:true});c=view;
+const ready=()=>Promise.all([600,800].flatMap(w=>[document.fonts.load(w+' 40px BB','ক'),document.fonts.load(w+' 40px BL','a?')]));
+function caption(t){const q=CUES.find(q=>t>=q[0]&&t<q[1]);if(!q||t>72.7)return;let sz=66;c.font=F(sz);const ws=q[2].split(' ');let ls=[q[2]];
+ if(c.measureText(q[2]).width>900){let b=1e9;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),d=ws.slice(i).join(' '),m=Math.max(c.measureText(a).width,c.measureText(d).width);if(m<b){b=m;ls=[a,d]}}}
+ at(540,1560,lerp(.86,1,back(t,q[0],q[0]+.18)),0,()=>ls.forEach((l,i)=>TX(l,0,(i-(ls.length-1)/2)*88,sz,i==ls.length-1&&ls.length>1?'#ffe27a':'#fff',{st:'#160b18',sw:20})))}
+function draw(t){c=view;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);let i=SC.length-1;while(SC[i][0]>t)i--;const u=t-SC[i][0];SC[i][1](t,u);
+ if(i&&u<.17)alpha(1-u/.17,()=>{const o=new OffscreenCanvas(W,H),sv=c;c=o.getContext('2d');SC[i-1][1](SC[i][0]-.001,SC[i][0]-SC[i-1][0]);c=sv;c.drawImage(o,0,0)});caption(t)}
+async function shot(t){draw(t);const b=await new Promise(r=>document.getElementById('v').toBlob(r,'image/jpeg',.94));const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return btoa(s)}
+</script>
