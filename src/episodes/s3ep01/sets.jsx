@@ -130,5 +130,5 @@ export const TeaTable = ({x = 1080}) => <g transform={`translate(${x} 0)`} strok
 
 /** Somebody without a face: hooded shoulders, for "a secret person". */
 export const Shade = ({x, y, s = 1, t, o = 1}) => <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o} style={{filter: 'blur(5px)'}}><path d={`M-190 600C-200 330 ${-170 + wobble(t, 2) * 6} 210 -88 160C-120 60 -90 -60 0 -62C90 -60 120 60 88 160C${170 + wobble(t, 4) * 6} 210 200 330 190 600Z`} fill="#07040d" /></g>;
-export {bnum, Clock, clamp, easeInOut, Glow, Gradient, lerp, pop, range, rng, smooth, wobble};
+export {bnum, Floor, House, TONE, Wall, Window, Clock, clamp, easeInOut, Glow, Gradient, lerp, pop, range, rng, smooth, wobble};
 function bnum(n) { return String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]); }

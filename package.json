@@ -41,6 +41,8 @@
     "mix:s2ep03": "node src/episodes/s2ep03/master.mjs && node scripts/check-mix.mjs s2ep03",
     "render:s2ep03": "remotion render Story2Part3 out/s2ep03.mp4 --crf=23 --audio-bitrate=320k",
     "mix:s3ep01": "node src/episodes/s3ep01/master.mjs && node scripts/check-mix.mjs s3ep01",
-    "render:s3ep01": "remotion render Story3Part1 out/s3ep01.mp4 --crf=23 --audio-bitrate=320k"
+    "render:s3ep01": "remotion render Story3Part1 out/s3ep01.mp4 --crf=23 --audio-bitrate=320k",
+    "mix:s3ep02": "node src/episodes/s3ep02/master.mjs && node scripts/check-mix.mjs s3ep02",
+    "render:s3ep02": "remotion render Story3Part2 out/s3ep02.mp4 --crf=23 --audio-bitrate=320k"
   }
 }
