@@ -3,6 +3,7 @@
 import React from 'react';
 import {clamp, lerp, range, smooth, wobble} from '../engine/math.js';
 import {finger, HANDS, headPlace, THUMB} from './Character.jsx';
+import {NovaBeard, NovaLids, NovaNose, NovaShade, NOVA_SHAPE, novaHair, novaTops} from './nova.jsx';
 import {Beard, FaceExtras, LOOK_SHAPE, moreHair, moreTops} from './webtoonLooks.jsx';
 
 const n1 = (v) => Math.round(v * 100) / 100;
@@ -159,6 +160,7 @@ const Kameez = ({s, c, uid}) => {
   );
 };
 const TOPS = {shirt: Shirt, saree: Saree, kameez: Kameez, ...moreTops({Cel, Line})};
+Object.assign(TOPS, novaTops({Cel, Line, base: TOPS}));
 
 // ── Hair: tapered locks, each one filled, lined and lit ──────────────────────
 /** lock = [x0,y0, x1,y1, x2,y2, x3,y3, width, tone 0..2] */
@@ -226,7 +228,7 @@ const HAIR = {
   },
 };
 
-Object.assign(HAIR, moreHair({Locks}));
+Object.assign(HAIR, moreHair({Locks}), novaHair);
 
 // ── Face ─────────────────────────────────────────────────────────────────────
 const SHAPE = {
@@ -279,7 +281,7 @@ const Tear = ({s, x, y}) => { const wet = smooth(0.75, 1, s.e.wet); if (!wet) re
 const Wrinkles = ({c}) => <g stroke={c.line} fill="none" strokeLinecap="round" strokeWidth={1.5} opacity={0.55}><path d="M-37 -84l-6 -5M-38 -79l-7 0M-36 -74l-5 4M54 -82l3 -4" /><path d="M-28 -66Q-16 -58 -3 -64M29 -65Q38 -59 47 -66" /><path d="M2 -46C-5 -40 -9 -32 -8 -23M31 -46C37 -40 39 -33 38 -26" strokeWidth={1.9} /><path d="M-22 -128Q4 -134 34 -129M-14 -136Q8 -141 28 -137" opacity={0.7} /><path d="M11 -9Q17 -6 23 -9" /></g>;
 const Head = ({s, c, uid, sw}) => {
   const {head, e} = s; const f = c.sex === 'f'; const fx = head.turn * 6; const fy = head.pitch * 4; const jaw = Math.min(8, s.mouth.h * 0.18); const id = `${uid}-wh`; const Front = HAIR[c.hair].front;
-  const shape = LOOK_SHAPE[c.look?.shape] ?? SHAPE[c.look?.old ? 'old' : c.sex]; const [ex, ey] = c.look?.eye ?? [1, 1];
+  const nova = c.look?.nova; const shape = (nova && NOVA_SHAPE[`nova_${c.sex}`]) || LOOK_SHAPE[c.look?.shape] || SHAPE[c.look?.old ? 'old' : c.sex]; const [ex, ey] = c.look?.eye ?? [1, 1];
   const by = (f ? -111 : -107) - e.brow * 0.85 + s.blink;
   return (
     <g transform={headPlace(s, c)}>
@@ -287,14 +289,14 @@ const Head = ({s, c, uid, sw}) => {
       <g transform={`translate(0 ${n1(jaw * 0.35)})`}>
         <clipPath id={id}><path d={shape} /></clipPath><path d={shape} fill={c.skin} />
         <g clipPath={`url(#${id})`}>
-          <path d={f ? 'M-60 -190H70V-112C62 -138 44 -146 24 -152C-6 -148 -30 -124 -37 -90C-37 -64 -26 -44 -12 -26L-50 -20Z' : c.hair === 'swept' || c.hair === 'crop' || c.hair === 'sidepart' ? 'M-60 -190H70V-106C64 -124 54 -132 40 -134C8 -138 -22 -126 -34 -98C-40 -72 -32 -46 -12 -24L-50 -20Z' : 'M-60 -190H70V-104C62 -118 50 -124 42 -128C30 -100 28 -104 20 -128C10 -98 2 -96 -2 -120C-12 -90 -24 -92 -30 -112C-38 -88 -36 -56 -14 -24L-50 -20Z'} fill={c.skinDark} opacity={0.8} />
+          {nova ? <NovaShade c={c} /> : <path d={f ? 'M-60 -190H70V-112C62 -138 44 -146 24 -152C-6 -148 -30 -124 -37 -90C-37 -64 -26 -44 -12 -26L-50 -20Z' : c.hair === 'swept' || c.hair === 'crop' || c.hair === 'sidepart' ? 'M-60 -190H70V-106C64 -124 54 -132 40 -134C8 -138 -22 -126 -34 -98C-40 -72 -32 -46 -12 -24L-50 -20Z' : 'M-60 -190H70V-104C62 -118 50 -124 42 -128C30 -100 28 -104 20 -128C10 -98 2 -96 -2 -120C-12 -90 -24 -92 -30 -112C-38 -88 -36 -56 -14 -24L-50 -20Z'} fill={c.skinDark} opacity={0.8} />}
           {[[-17, 14], [41, 9]].map(([x, rx]) => <g key={x}><ellipse cx={x + fx} cy={-52 + fy} rx={rx} ry={6.5} fill={`url(#${uid}-bl)`} opacity={(f ? 0.85 : 0.4) + e.wet * 0.5} />{f && <path d={`M${x + fx - 5} ${-50 + fy}l3 -5M${x + fx} ${-50 + fy}l3 -5M${x + fx + 5} ${-50 + fy}l3 -5`} stroke={c.blush} strokeWidth={1.1} opacity={0.3} strokeLinecap="round" />}</g>)}
-        <Beard c={c} /></g><path d={shape} fill="none" stroke={c.line} strokeWidth={2.2} />
+        {nova && c.look.beard === 'boxed' ? <NovaBeard c={c} /> : <Beard c={c} />}</g><path d={shape} fill="none" stroke={c.line} strokeWidth={2.2} />
       </g>
       <g transform={`translate(${n1(fx)} ${n1(fy)})`}>
         {/* nose: a soft wedge of shade, a tip and one nostril line */}
-        <path d={f ? 'M22 -66L26 -49Q22 -45 17 -46Z' : 'M23 -82L30 -51Q24 -45 16 -46.5Q21 -52 21 -62Z'} fill={c.skinDark} opacity={0.85} /><path d={f ? 'M25 -55Q28 -50 25 -47.5Q21 -45.5 18 -46.5' : 'M25 -80C27 -68 32 -57 30 -51Q27 -46 20 -46.5M13 -49q-2 2 1 3.4'} stroke={c.line} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        {[[-14, 1, 1], [37 - head.turn, 0.84 - head.turn * 0.06, -1]].map(([x, k, dir]) => { const E = <Eye key={dir} c={c} s={s} uid={uid} x={x} y={-80} k={k} dir={dir} />; return c.look?.eye ? <g key={dir} transform={`translate(${x} -80) scale(${ex} ${ey}) translate(${-x} 80)`}>{E}</g> : E; })}
+        {nova ? <><NovaLids c={c} ex={ex} /><NovaNose c={c} /></> : <><path d={f ? 'M22 -66L26 -49Q22 -45 17 -46Z' : 'M23 -82L30 -51Q24 -45 16 -46.5Q21 -52 21 -62Z'} fill={c.skinDark} opacity={0.85} /><path d={f ? 'M25 -55Q28 -50 25 -47.5Q21 -45.5 18 -46.5' : 'M25 -80C27 -68 32 -57 30 -51Q27 -46 20 -46.5M13 -49q-2 2 1 3.4'} stroke={c.line} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>}
+        {[[-14, 1, 1], [(nova ? 35 : 37) - head.turn, 0.84 - head.turn * 0.06, -1]].map(([x, k, dir]) => { const E = <Eye key={dir} c={c} s={s} uid={uid} x={x} y={-80} k={k} dir={dir} />; return c.look?.eye ? <g key={dir} transform={`translate(${x} -80) scale(${nova && dir < 0 ? ex * 0.92 : ex} ${ey}) translate(${-x} 80)`}>{E}</g> : E; })}
         <Brow c={c} x={-14} y={by} k={1} dir={1} tilt={e.tilt} /><Brow c={c} x={38} y={by} k={0.8} dir={-1} tilt={e.tilt} />
         {e.tilt > 6 && <path d="M11 -104l2 -8M19 -104l-1 -8" stroke={c.line} strokeWidth={1.6} opacity={smooth(6, 13, e.tilt) * 0.7} strokeLinecap="round" />}
         <g transform={`translate(${f ? 17 : 18} ${f ? -27 : -26})`}><Lips m={s.mouth} c={c} uid={uid} /></g>
@@ -302,7 +304,7 @@ const Head = ({s, c, uid, sw}) => {
         {c.look?.old && <Wrinkles c={c} />}<FaceExtras c={c} turn={head.turn} />
         <Tear s={s} x={-20} y={-68} /><Tear s={s} x={42} y={-68} />
       </g>
-      <Front c={c} sw={sw} />
+      <Front c={c} sw={sw} uid={uid} />
       {/* brows read through the fringe */}
       <g opacity={0.3} transform={`translate(${n1(fx)} ${n1(fy)})`}><Brow c={c} x={-14} y={by} k={1} dir={1} tilt={e.tilt} /><Brow c={c} x={38} y={by} k={0.8} dir={-1} tilt={e.tilt} /></g>
       {c.flower && <g transform="translate(-50 -108)">{range(5).map((i) => <ellipse key={i} cx={0} cy={-9} rx={6.5} ry={9} transform={`rotate(${i * 72})`} fill="#fff6ee" stroke="#d9a9a0" strokeWidth={1.2} />)}<circle r={4} fill="#f2c14e" /></g>}
@@ -326,7 +328,7 @@ export const WebtoonCharacter = ({cast: c, pose: s, groundY, uid, between, light
   const Top = TOPS[c.outfit]; const Back = HAIR[c.hair].back; const [nx, ny] = s.neck; const f = c.sex === 'f';
   const sw = -s.drag * 44 + s.flap * 6 + wobble(s.t * 1.2, 6) * 4 - s.head.rot * 0.7;
   const [hx, hy] = s.head.p; const w = f ? 11 : 18.5;
-  const neck = `M${n1(hx - w - 3)} ${n1(hy - 32)}C${n1(hx - w)} ${n1(hy - 8)} ${n1(nx - w)} ${n1(ny - 4)} ${n1(nx - w - 12)} ${n1(ny + 16)}L${n1(nx + w + 12)} ${n1(ny + 16)}C${n1(nx + w)} ${n1(ny - 2)} ${n1(hx + w)} ${n1(hy - 6)} ${n1(hx + w + 1)} ${n1(hy - 24)}Z`;
+  const nb = c.look?.nova ? 40 : 16; const neck = `M${n1(hx - w - 3)} ${n1(hy - 32)}C${n1(hx - w)} ${n1(hy - 8)} ${n1(nx - w)} ${n1(ny - 4)} ${n1(nx - w - 12)} ${n1(ny + nb)}L${n1(nx + w + 12)} ${n1(ny + nb)}C${n1(nx + w)} ${n1(ny - 2)} ${n1(hx + w)} ${n1(hy - 6)} ${n1(hx + w + 1)} ${n1(hy - 24)}Z`;
   const lit = rim ? `url(#${uid}-rim)` : undefined;
   return (
     <g>
@@ -337,9 +339,9 @@ export const WebtoonCharacter = ({cast: c, pose: s, groundY, uid, between, light
         <radialGradient id={`${uid}-bl`}><stop stopColor={c.blush} stopOpacity={0.7} /><stop offset="1" stopColor={c.blush} stopOpacity={0} /></radialGradient>
       </defs>
       <g filter={lit}><g transform={place}>
-        {Back && <g transform={headPlace(s, c)}><Back c={c} sw={sw} /></g>}
+        {Back && <g transform={headPlace(s, c)}><Back c={c} sw={sw} uid={uid} /></g>}
         <Arm arm={s.armFar} c={c} uid={uid} far />{!s.floor && <><Leg leg={s.legFar} c={c} uid={uid} far /><Leg leg={s.legNear} c={c} uid={uid} /></>}
-        <clipPath id={`${uid}-wn`}><path d={neck} /></clipPath><path d={neck} fill={c.skin} stroke={c.line} strokeWidth={2} /><path clipPath={`url(#${uid}-wn)`} d={`M${n1(hx - 50)} ${n1(hy - 40)}H${n1(hx + 50)}V${n1(hy + 2)}Q${n1(hx + 8)} ${n1(hy + 22)} ${n1(hx - 50)} ${n1(hy + 8)}Z`} fill={c.skinDark} />
+        <clipPath id={`${uid}-wn`}><path d={neck} /></clipPath><path d={neck} fill={c.skin} stroke={c.look?.nova ? 'none' : c.line} strokeWidth={2} />{c.look?.nova && <path d={neck.replace('L', 'M').replace('Z', '')} fill="none" stroke={c.line} strokeWidth={2} />}<path clipPath={`url(#${uid}-wn)`} d={`M${n1(hx - 50)} ${n1(hy - 40)}H${n1(hx + 50)}V${n1(hy + 2)}Q${n1(hx + 8)} ${n1(hy + 22)} ${n1(hx - 50)} ${n1(hy + 8)}Z`} fill={c.skinDark} />
         <g transform={`translate(${P(s.hip)}) rotate(${s.lean})`}><Top s={s} c={c} uid={uid} /></g>
         <Head s={s} c={c} uid={uid} sw={sw} />
       </g></g>

@@ -20,6 +20,8 @@ import {Story3Part3} from './episodes/s3ep03/Story3Part3.jsx';
 import {EPISODE as S3EP03} from './episodes/s3ep03/episode.js';
 import {Story3Part4} from './episodes/s3ep04/Story3Part4.jsx';
 import {EPISODE as S3EP04} from './episodes/s3ep04/episode.js';
+import {Reel4, Scene4, TESTS} from './episodes/s4/Scenes4.jsx';
+import {CastSheet4} from './episodes/s4/CastSheet4.jsx';
 import {CastSheet3} from './episodes/s3ep01/CastSheet3.jsx';
 import {Sheet2} from './episodes/s2ep02/Sheet.jsx';
 import {EPISODE as S2EP01} from './episodes/s2ep01/episode.js';
@@ -48,6 +50,13 @@ export const Root = () => (
       <Composition id="S2Part2Cast" component={Sheet2} width={1080} height={1920} fps={30} durationInFrames={8} />
       <Composition id="ToonFull" component={WebtoonSheet} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="ToonMotion" component={WebtoonSheet} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={306} />
+      {Object.keys(TESTS).map((k) => <Composition key={k} id={`S4-${k}`} component={Scene4} defaultProps={{set: k}} width={1080} height={1920} fps={30} durationInFrames={150} />)}
+      <Composition id="S4Reel" component={Reel4} width={1080} height={1920} fps={30} durationInFrames={450} />
+      <Composition id="S4Women" component={CastSheet4} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S4Men" component={CastSheet4} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S4Faces" component={CastSheet4} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S4Moods" component={CastSheet4} defaultProps={{page: 3}} width={1080} height={1920} fps={30} durationInFrames={300} />
+      <Composition id="S4Moves" component={CastSheet4} defaultProps={{page: 4}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S3Women" component={CastSheet3} defaultProps={{page: 0}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S3Men" component={CastSheet3} defaultProps={{page: 1}} width={1080} height={1920} fps={30} durationInFrames={300} />
       <Composition id="S3Faces" component={CastSheet3} defaultProps={{page: 2}} width={1080} height={1920} fps={30} durationInFrames={300} />
