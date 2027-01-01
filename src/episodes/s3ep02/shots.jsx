@@ -145,3 +145,4 @@ export const ACTS = [['peeks', 'imran', peeks, 0, 4.9], ['greets', 'meghla', gre
 export const STEPS = [[brings, 18.4, 19.4], [leaves, 40.3, 41.4], [strides, 41.4, 42.5], [demands, 42.5, 43.4]].flatMap(([a, from, to]) => footContacts(a.x, 1).filter((c) => c.t > from && c.t < to));
 
 export {Cup, GLASSH, HandPhone, Heart, LoungeBlur, NIGHTFALL, PhoneShot, Table, Tag, Talk, TBL, Thumb, WIPE};
+export {IX, nightM, StreetBlur};

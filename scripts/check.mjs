@@ -10,7 +10,7 @@ const tmp = path.join(ROOT, 'node_modules/.cache/check.mjs');
 await esbuild.build({
   stdin: {
     contents: `export {solve} from './engine/rig.js'; export {CAST} from './characters/cast.js';
-      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx'; export {ACTS as ACTS2} from './episodes/ep02/shots.jsx'; export {ACTS as ACTS3} from './episodes/ep03/shots.jsx'; export {ACTS as ACTS4} from './episodes/s2ep01/shots.jsx'; export {PEOPLE} from './episodes/s2ep01/people.js'; export {ACTS as ACTS5} from './episodes/s2ep02/shots.jsx'; export {PEOPLE2} from './episodes/s2ep02/people.js'; export {ACTS as ACTS6} from './episodes/s2ep03/shots.jsx'; export {PEOPLE3} from './episodes/s2ep03/people.js'; export {ACTS as ACTS7} from './episodes/s3ep01/shots.jsx'; export {PEOPLE4} from './episodes/s3ep01/film.js'; export {ACTS as ACTS8} from './episodes/s3ep02/shots.jsx'; export {PEOPLE5} from './episodes/s3ep02/film.js'; export {ACTS as ACTS9} from './episodes/s3ep03/shots.jsx'; export {PEOPLE6} from './episodes/s3ep03/film.js';`,
+      export * as apartment from './scenes/Apartment.jsx'; export * as balcony from './scenes/Balcony.jsx'; export * as street from './scenes/Street.jsx'; export {ACTS} from './episodes/ep01/shots.jsx'; export {ACTS as ACTS2} from './episodes/ep02/shots.jsx'; export {ACTS as ACTS3} from './episodes/ep03/shots.jsx'; export {ACTS as ACTS4} from './episodes/s2ep01/shots.jsx'; export {PEOPLE} from './episodes/s2ep01/people.js'; export {ACTS as ACTS5} from './episodes/s2ep02/shots.jsx'; export {PEOPLE2} from './episodes/s2ep02/people.js'; export {ACTS as ACTS6} from './episodes/s2ep03/shots.jsx'; export {PEOPLE3} from './episodes/s2ep03/people.js'; export {ACTS as ACTS7} from './episodes/s3ep01/shots.jsx'; export {PEOPLE4} from './episodes/s3ep01/film.js'; export {ACTS as ACTS8} from './episodes/s3ep02/shots.jsx'; export {PEOPLE5} from './episodes/s3ep02/film.js'; export {ACTS as ACTS9} from './episodes/s3ep03/shots.jsx'; export {PEOPLE6} from './episodes/s3ep03/film.js'; export {ACTS as ACTS10} from './episodes/s3ep04/shots.jsx';`,
     resolveDir: path.join(ROOT, 'src'),
   },
   bundle: true, format: 'esm', platform: 'node', outfile: tmp, jsx: 'automatic', external: ['react', 'react/jsx-runtime', 'remotion'], logLevel: 'error',
@@ -21,7 +21,7 @@ const {SCENES, VIDEO} = await import('../src/story/demo.js');
 
 let bad = 0;
 const jobs = SCENES.filter((q) => m[q.id]).flatMap((s) => ['nila', 'abir'].map((who) => [s.id, who, m[s.id][who], s.from, s.to]));
-for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2, ...m.ACTS3, ...m.ACTS4, ...m.ACTS5, ...m.ACTS6, ...m.ACTS7, ...m.ACTS8, ...m.ACTS9]) {
+for (const [name, who, act, from, to] of [...jobs, ...m.ACTS, ...m.ACTS2, ...m.ACTS3, ...m.ACTS4, ...m.ACTS5, ...m.ACTS6, ...m.ACTS7, ...m.ACTS8, ...m.ACTS9, ...m.ACTS10]) {
   {
     let prev = null;
     let slip = [0, 0];
