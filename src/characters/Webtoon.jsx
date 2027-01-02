@@ -41,7 +41,7 @@ const Arm = ({arm, c, uid, far}) => {
   const j = [arm.sh, arm.elbow, arm.wrist]; const f = c.sex === 'f'; const id = `${uid}-a${far ? 'f' : 'n'}`;
   const skin = f ? [[0, 12.5], [0.5, 11], [1, 9], [1.3, 9.6], [2, 6]] : [[0, 20], [0.5, 19], [1, 14.5], [1.32, 16], [2, 9.5]];
   const W = f ? [[0, 14.5], [0.6, 13], [1, 11.5], [2, 9]] : [[0, 22], [0.45, 22.5], [1, 19], [1.3, 19], [2, 14]];
-  if (!f && c.outfit !== 'shirt') { W[0] = [0, 16]; W.splice(1, 1, [0.34, 21.5], [0.6, 21]); } // set-in sleeve: no puff above the shoulder seam
+  if (!f && (c.outfit !== 'shirt' || c.look?.nova)) { W[0] = [0, 16]; W.splice(1, 1, [0.34, 21.5], [0.6, 21]); } // set-in sleeve: no puff above the shoulder seam
   const [cl, sh] = f ? [c.blouse, c.blouseDark] : [c.main, c.mainDark];
   const cuff = (u, col, w) => <path d={`M${P(across(j, W, u, -1.08))}L${P(across(j, W, u, 1.08))}`} stroke={col} strokeWidth={w} />;
   return (
@@ -341,6 +341,7 @@ export const WebtoonCharacter = ({cast: c, pose: s, groundY, uid, between, light
       <g filter={lit}><g transform={place}>
         {Back && <g transform={headPlace(s, c)}><Back c={c} sw={sw} uid={uid} /></g>}
         <Arm arm={s.armFar} c={c} uid={uid} far />{!s.floor && <><Leg leg={s.legFar} c={c} uid={uid} far /><Leg leg={s.legNear} c={c} uid={uid} /></>}
+        {c.look?.nova && !f && <ellipse cx={n1(nx + 2)} cy={n1(ny + 6)} rx={w + 11} ry={24} fill={c.mainDark || c.line} />}
         <clipPath id={`${uid}-wn`}><path d={neck} /></clipPath><path d={neck} fill={c.skin} stroke={c.look?.nova ? 'none' : c.line} strokeWidth={2} />{c.look?.nova && <path d={neck.replace('L', 'M').replace('Z', '')} fill="none" stroke={c.line} strokeWidth={2} />}<path clipPath={`url(#${uid}-wn)`} d={`M${n1(hx - 50)} ${n1(hy - 40)}H${n1(hx + 50)}V${n1(hy + 2)}Q${n1(hx + 8)} ${n1(hy + 22)} ${n1(hx - 50)} ${n1(hy + 8)}Z`} fill={c.skinDark} />
         <g transform={`translate(${P(s.hip)}) rotate(${s.lean})`}><Top s={s} c={c} uid={uid} /></g>
         <Head s={s} c={c} uid={uid} sw={sw} />

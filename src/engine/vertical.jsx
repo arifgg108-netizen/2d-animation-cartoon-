@@ -21,7 +21,7 @@ export const Tint = ({mode = 'multiply', bg}) => <AbsoluteFill style={{mixBlendM
 export const cuts = (list) => { const o = {x: [], y: [], zoom: []}; list.forEach(([a, b, p, q]) => ['x', 'y', 'zoom'].forEach((k, i) => o[k].push([a, p[i]], [b - 0.001, q[i]]))); return o; };
 
 /** The film shell: shots with transitions, vignette, boxed captions, fades and sound. */
-export const VerticalFilm = ({episode, shots, items, accent, captions, finish, subtitles = true, sound = true}) => {
+export const VerticalFilm = ({episode, shots, items, accent, captions, finish, subtitles = true, sound = true, vignette = true}) => {
   useFonts();
   const t = useCurrentFrame() / episode.fps;
   const live = shots.map((s, i) => [s, i]).filter(([s]) => t >= s[1] && t < s[2]);
@@ -41,7 +41,7 @@ export const VerticalFilm = ({episode, shots, items, accent, captions, finish, s
         }
         return <React.Fragment key={i}>{view}</React.Fragment>;
       })}
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 44%, transparent 62%, rgba(6,4,16,.5) 120%)'}} />
+      {vignette && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 44%, transparent 62%, rgba(6,4,16,.5) 120%)'}} />}
       {finish?.(t)}
       {subtitles && <BoxCaptions items={items} t={t} accent={accent} {...captions} />}
       <AbsoluteFill style={{background: '#000', opacity: Math.max(1 - smooth(0, 0.3, t), smooth(episode.duration - 0.4, episode.duration - 0.03, t))}} />

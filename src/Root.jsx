@@ -20,6 +20,7 @@ import {Story3Part3} from './episodes/s3ep03/Story3Part3.jsx';
 import {EPISODE as S3EP03} from './episodes/s3ep03/episode.js';
 import {Story3Part4} from './episodes/s3ep04/Story3Part4.jsx';
 import {EPISODE as S3EP04} from './episodes/s3ep04/episode.js';
+import {HouseSheet} from './episodes/s4ep01/HouseSheet.jsx';
 import {Story4Part1} from './episodes/s4ep01/Story4Part1.jsx';
 import {EPISODE as S4EP01} from './episodes/s4ep01/episode.js';
 import {Reel4, Scene4, TESTS} from './episodes/s4/Scenes4.jsx';
@@ -48,6 +49,7 @@ export const Root = () => (
     <Composition id="Story3Part2" component={Story3Part2} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP02.fps} durationInFrames={Math.round(S3EP02.duration * S3EP02.fps)} />
     <Composition id="Story3Part3" component={Story3Part3} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP03.fps} durationInFrames={Math.round(S3EP03.duration * S3EP03.fps)} />
     <Composition id="Story3Part4" component={Story3Part4} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S3EP04.fps} durationInFrames={Math.round(S3EP04.duration * S3EP04.fps)} />
+    {[0, 1, 2, 3, 4].map((n) => <Composition key={n} id={`S4House${n}`} component={HouseSheet} defaultProps={{n}} width={1080} height={1920} fps={30} durationInFrames={90} />)}
     <Composition id="Story4Part1" component={Story4Part1} defaultProps={{subtitles: true, sound: true}} width={1080} height={1920} fps={S4EP01.fps} durationInFrames={Math.round(S4EP01.duration * S4EP01.fps)} />
     <Folder name="Season-2-cast">
       <Composition id="S2Part2Cast" component={Sheet2} width={1080} height={1920} fps={30} durationInFrames={8} />
