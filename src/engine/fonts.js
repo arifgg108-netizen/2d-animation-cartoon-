@@ -8,6 +8,7 @@ const FONTS = [
   ['Tiro Bangla', '400', 'tiro-bangla', 'bengali'], ['Tiro Bangla', '400', 'tiro-bangla', 'latin'],
   ['Noto Serif Bengali', '800', 'noto-serif-bengali', 'bengali'], ['Noto Serif Bengali', '800', 'noto-serif-bengali', 'latin'],
   ['Baloo Da 2', '800', 'baloo-da-2', 'bengali'], ['Baloo Da 2', '800', 'baloo-da-2', 'latin'],
+  ['Atma', '500', 'atma', 'bengali'], ['Atma', '500', 'atma', 'latin'],
 ];
 export const useFonts = () => {
   const [handle] = useState(() => delayRender('Loading Bengali fonts'));
